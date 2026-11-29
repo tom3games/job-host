@@ -59,11 +59,12 @@ button{font-family:inherit;color:inherit;font-size:inherit;border:0;background:n
 .sign h1 em{display:block;font-style:normal;color:#ff9fa8;text-shadow:0 0 2px #fff,0 0 12px rgba(255,90,110,.95),0 0 34px rgba(220,30,60,.6);margin-left:.6em}
 .tBottom{display:flex;flex-direction:column;gap:12px}
 .tBottom .sub{font-family:var(--min);font-weight:700;font-size:16px;color:var(--gold-hi)}
-#bStart{min-height:62px;width:100%;background:linear-gradient(100deg,#b58a35,#f4dc9a 45%,#c39a42 70%,#efd48a);color:#1d1408;font-family:var(--min);font-weight:900;font-size:22px;letter-spacing:.14em;box-shadow:0 5px 0 #5a4213;transition:transform .05s,box-shadow .05s}
+.stRow{display:flex;gap:12px;align-items:center}
+#bStart{flex:1;min-width:0;min-height:62px;background:linear-gradient(100deg,#b58a35,#f4dc9a 45%,#c39a42 70%,#efd48a);color:#1d1408;font-family:var(--min);font-weight:900;font-size:22px;letter-spacing:.14em;box-shadow:0 5px 0 #5a4213;transition:transform .05s,box-shadow .05s}
 #bStart:active{transform:translateY(4px);box-shadow:0 1px 0 #5a4213}
-#bHow{align-self:flex-end;min-height:40px;padding:0 4px;font-weight:700;font-size:14px;color:var(--gold)}
+#bHow{flex:none;width:56px;height:56px;min-height:56px;padding:0;border-radius:50%;border:2px solid var(--gold);background:rgba(8,4,5,.6);font-family:var(--min);font-weight:900;font-size:26px;color:var(--gold)}
 /* 2026-11-30 本人「スタートに広告…表示されない」: X のアプリの中など背の低い画面では、看板とボタンを詰めてスタート画面の広告の場所を空ける */
-@media (max-height:720px){#vTitle{padding-top:max(14px,calc(env(safe-area-inset-top) + 6px))}.sign h1{font-size:min(15vw,7.2vh,60px)}.sign .ser{margin-bottom:4px}.tBottom{gap:8px}.tBottom .sub{font-size:14px}#bStart{min-height:52px;font-size:20px}#bHow{min-height:36px}}
+@media (max-height:720px){#vTitle{padding-top:max(14px,calc(env(safe-area-inset-top) + 6px))}.sign h1{font-size:min(15vw,7.2vh,60px)}.sign .ser{margin-bottom:4px}.tBottom{gap:8px}.tBottom .sub{font-size:14px}#bStart{min-height:52px;font-size:20px}#bHow{width:48px;height:48px;min-height:48px;font-size:22px}}
 
 /* ---- 遊んでいる間 ---- */
 #vPlay{pointer-events:none}
@@ -203,8 +204,7 @@ button{font-family:inherit;color:inherit;font-size:inherit;border:0;background:n
   <div class="sign"><div class="ser" id="tSeries"></div><h1 id="tTitle"></h1></div>
   <div class="tBottom">
     <p class="sub" id="tSub"></p>
-    <button id="bStart"></button>
-    <button id="bHow"></button>
+    <div class="stRow"><button id="bStart"></button><button id="bHow" class="qBtn" aria-label="遊び方">?</button></div>
   </div>
 </main>
 
@@ -263,7 +263,7 @@ button{font-family:inherit;color:inherit;font-size:inherit;border:0;background:n
 <script src="sound.js?v=9"></script>
 <script src="data.js?v=9"></script>
 <script src="talk.js?v=9"></script>
-<script type="module" src="game.js?v=12"></script>
+<script type="module" src="game.js?v=13"></script>
 <script src="support.js?v=11" data-ja="シャンパン" data-en="champagne"></script>
 </body>
 </html>
