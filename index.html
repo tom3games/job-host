@@ -34,7 +34,8 @@ body{overflow:hidden;background:transparent;-webkit-user-select:none;user-select
 button,canvas,a{touch-action:manipulation}
 button{font-family:inherit;color:inherit;font-size:inherit;border:0;background:none;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
-.view{position:fixed;inset:0;z-index:10;height:100svh;overflow:hidden}
+/* 2026-11-30: X のアプリの中（iOS 26/27）は 100svh が見えている高さより約46px大きく、下の広告が X のバーの下に沈んだ。inset:0 だけで見えている高さにそろえる */
+.view{position:fixed;inset:0;z-index:10;overflow:hidden}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none}
 
 /* ---- 読み込み: グラスに注ぐ ---- */
@@ -263,7 +264,7 @@ button{font-family:inherit;color:inherit;font-size:inherit;border:0;background:n
 <script src="sound.js?v=9"></script>
 <script src="data.js?v=9"></script>
 <script src="talk.js?v=9"></script>
-<script type="module" src="game.js?v=13"></script>
+<script type="module" src="game.js?v=14"></script>
 <script src="support.js?v=11" data-ja="シャンパン" data-en="champagne"></script>
 </body>
 </html>
