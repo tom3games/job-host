@@ -491,9 +491,9 @@ function applyLang() {
 // ---------- 描画
 const cv = $('#cv'), cx = cv.getContext('2d')
 let VW = 0, VH = 0, DPR = 1, VIEW = { s: 1, ox: 0, oy: 0, h: 1 }
-function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); VW = innerWidth; VH = innerHeight; cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); resizeFx(); layout(); if (!$('#vEnd').hidden) fitSlip() }
+function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); VW = cv.clientWidth || innerWidth; VH = cv.clientHeight || innerHeight; cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); resizeFx(); layout(); if (!$('#vEnd').hidden) fitSlip() }
 function computeView() {
-  const playing = !$('#vPlay').hidden, h = playing ? $('#hand').getBoundingClientRect().top : VH
+  const clue = $('#clue'), playing = !$('#vPlay').hidden, h = playing ? (clue.hidden ? $('#hand').getBoundingClientRect().top : clue.getBoundingClientRect().top) : VH
   const s = Math.max(h / SH, VW / SW), ox = (VW - SW * s) / 2, oy = h - SH * s
   VIEW = { s, ox, oy, h }
 }
@@ -622,6 +622,8 @@ function step(dt) {
   if (G.stampAt != null) { const k = Math.min(1, (G.t - G.stampAt) / .2); drawSlip(k); if (k >= 1) G.stampAt = null }
 }
 function frame() {
+  // X のアプリの中などで、読み込んだ後に画面の高さが変わっても resize が来ない・古い値の時がある。描く前に毎回比べ、ずれていたら測り直す（古い高さのまま引き伸ばすと卓が選択肢の下に潜る。2026-11-29 本人の X の画面）
+  if (cv.clientWidth && (Math.abs(cv.clientHeight - VH) > 1 || Math.abs(cv.clientWidth - VW) > 1)) resize()
   const n = performance.now(); let dt = Math.min(.25, (n - last) / 1000); last = n
   if (!paused) { acc += dt; while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60 } }
   render(); requestAnimationFrame(frame)
@@ -656,6 +658,7 @@ function bind() {
   })
   cv.addEventListener('pointerdown', e => { const { s, ox, oy } = VIEW; tapTable((e.clientX - ox) / s, (e.clientY - oy) / s) })
   window.addEventListener('resize', resize)
+  if (window.visualViewport) visualViewport.addEventListener('resize', resize)
   document.addEventListener('click', e => { if (e.target && e.target.id === 'tmSupport') window.TM && TM.support() })
 }
 function muteIcon() { $('#icoSnd').style.opacity = Snd.muted ? .35 : 1; $('#bMute').setAttribute('aria-pressed', Snd.muted ? 'true' : 'false') }
