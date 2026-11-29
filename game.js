@@ -412,11 +412,11 @@ function buildSlip() {
 function result() {
   store.set('jh_played', '1')
   hideAll(); G.mode = 'end'; G.ev = null; G.evVis = null; G.clock = null; setCards(null); const d = buildSlip(); G.result = d; G.total = totals(d)
-  show('vEnd'); fitSlip(); $('#endLabel').textContent = L().spent(d.who); $('#endSales').textContent = yen(0); $('#bAgain').disabled = true; $('#bSave').disabled = true; $('#bPost').disabled = true
+  show('vEnd'); fitSlip(); $('#endLabel').textContent = L().spent(d.who); $('#endSales').textContent = yen(0); $('#bAgain').disabled = true; $('#bPost').disabled = true
   drawSlip(0)
   const id = (G.resId = (G.resId || 0) + 1); G.count = { from: 0, to: d.spent, at: G.t, dur: 1.6, id }
   Sfx('coins')
-  later(1.9, () => { if (G.resId !== id) return; G.stampAt = G.t; Sfx('stamp'); Sfx(d.rk === 'raid' || d.rk === 'zero' || d.rk === 'low' ? 'lose' : d.rk === 'mid' || d.rk === 'catch' ? 'win2' : 'win'); $('#bAgain').disabled = false; $('#bSave').disabled = false; $('#bPost').disabled = false })
+  later(1.9, () => { if (G.resId !== id) return; G.stampAt = G.t; Sfx('stamp'); Sfx(d.rk === 'raid' || d.rk === 'zero' || d.rk === 'low' ? 'lose' : d.rk === 'mid' || d.rk === 'catch' ? 'win2' : 'win'); $('#bAgain').disabled = false; $('#bPost').disabled = false })
 }
 function drawSlip(k) { const d = G.result; if (!d) return; d.stampK = k; drawPayslip($('#slip'), d, { main: '#5a1020', dark: '#1c0a0e', accent: '#d9b45f', bg: '#120b0d' }) }
 function fitSlip() {
@@ -480,7 +480,7 @@ function applyLang() {
   $('#tSeries').textContent = u.series; $('#tTitle').innerHTML = lang === 'ja' ? '一晩だけ<em>ホスト</em>' : 'HOST<em>FOR A NIGHT</em>'
   $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').textContent = u.howto; $('#howBtn').textContent = u.close; $('#loadT').textContent = u.load
   $('#bLang').textContent = lang === 'ja' ? 'EN' : 'JA'; $('#tBottle').textContent = u.bottle
-  $('#bSayNext').textContent = u.next; $('#bSaySkip').textContent = u.skip; $('#bSave').textContent = u.save; $('#bPost').textContent = u.post; $('#bAgain').textContent = u.again; $('#bTitle').textContent = u.toTitle
+  $('#bSayNext').textContent = u.next; $('#bSaySkip').textContent = u.skip; $('#bTitle').setAttribute('aria-label', u.toTitle); $('#bPost').textContent = u.post; $('#bAgain').textContent = u.again;
   buildHow(); updateHud()
   if (G.mode === 'intro') { $('#sayNm').textContent = u.boss; sayLine() }
   const t = G.tb
@@ -649,7 +649,6 @@ function bind() {
   on('#call', () => { if (G.t - G.callAt > 1.2) callEnd() })
   on('#bAgain', () => { Sfx('tap'); startNight() })
   on('#bTitle', () => { G.gen++; G.mode = 'title'; G.tb = null; G.result = null; show('vTitle') })
-  on('#bSave', () => { window.TM && TM.share('save'); $('#slip').toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'job-host.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000) }) })
   on('#bPost', () => {
     window.TM && TM.share('x'); const u = L(), r = G.result
     const text = u.shareText(r.who, r.spent, G.bottles, u.rankName[r.rk], r.evOk, r.evAll, r.silent)

@@ -181,6 +181,9 @@ button{font-family:inherit;color:inherit;font-size:inherit;border:0;background:n
 #bAgain{background:linear-gradient(100deg,#b58a35,#f4dc9a 45%,#c39a42)!important;color:#1d1408!important;outline:0!important;font-family:var(--min);font-size:16px!important}
 @media (max-height:700px){.card{min-height:44px;font-size:14.5px}#bBottle{min-height:42px;font-size:15px}#bBottle img{height:32px}#cards{gap:4px}#hand{gap:4px;padding-top:6px}.mi{min-height:54px}.mi img{height:46px}.endBtns .row button{min-height:40px}}
 #tmSupport{min-height:30px!important;margin-top:0!important}
+.homeBtn{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:80;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:rgba(10,6,7,.66);color:var(--gold-hi);border-bottom:1px solid var(--gold-dk)}
+.homeBtn svg{width:22px;height:22px;fill:currentColor}
+#endHead{margin-left:56px}
 </style>
 </head>
 <body>
@@ -216,9 +219,9 @@ button{font-family:inherit;color:inherit;font-size:inherit;border:0;background:n
   <div id="endHead"><small id="endLabel"></small><b id="endSales"></b></div>
   <div id="slipBox"><canvas id="slip" width="1080" height="1350"></canvas></div>
   <div class="endBtns">
-    <div class="row"><button id="bSave"></button><button id="bPost"></button></div>
-    <div class="row"><button id="bAgain"></button><button id="bTitle"></button></div>
+    <div class="row"><button id="bAgain"></button><button id="bPost"></button></div>
   </div>
+  <button id="bTitle" class="homeBtn" aria-label="タイトルへ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
 </main>
 
 <div class="ovl" id="menu" hidden><div id="menuBook"><h3 id="mTitle"></h3><div id="mItems"></div><div id="ura"><small id="uraT"></small><button class="mi bad" id="mLove"><span></span><b></b></button><button class="mi bad" id="mTsuke"><span></span><b></b></button></div><button id="mBack"></button></div></div>
@@ -252,12 +255,12 @@ button{font-family:inherit;color:inherit;font-size:inherit;border:0;background:n
   },15000);
 })();
 </script>
-<script src="tm.js?v=8" data-game="job-host"></script>
-<script src="sfx.js?v=8"></script>
-<script src="sound.js?v=8"></script>
-<script src="data.js?v=8"></script>
-<script src="talk.js?v=8"></script>
-<script type="module" src="game.js?v=8"></script>
+<script src="tm.js?v=9" data-game="job-host"></script>
+<script src="sfx.js?v=9"></script>
+<script src="sound.js?v=9"></script>
+<script src="data.js?v=9"></script>
+<script src="talk.js?v=9"></script>
+<script type="module" src="game.js?v=9"></script>
 <script src="support.js?v=11" data-ja="シャンパン" data-en="champagne"></script>
 </body>
 </html>
