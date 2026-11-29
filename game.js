@@ -665,6 +665,7 @@ function muteIcon() { $('#icoSnd').style.opacity = Snd.muted ? .35 : 1; $('#bMut
 
 // ---------- 検証の窓口
 window.HC = {
+  view: () => ({ ...VIEW, SH }),   // 検査用（portal/tools/fit-check.mjs が卓の位置を測る）
   G, D, T, NUM, Snd, buildPlay, choose, offerBottle, ura, openMenu, closeMenu, callEnd, stopOk, result, rankOf, affordable, IMG, drawScene, tapTable, SPOT, evCorrect,
   start: (seed, o) => startNight(seed, o),
   // 検証用: 今の一歩に事件を割り込ませる

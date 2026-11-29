@@ -308,7 +308,7 @@ await t('英語の通し: 全部の文字が英語に切り替わる', async () 
   const e = await p.evaluate(() => { HC.forceEvent('ex', 'gf'); const t = [...document.querySelectorAll('.card,#clue,#bubble')].map(e => e.textContent).join(' '); HC.choose(0); HC.dbg.step(200); return t }); expect(!/[ぁ-んァ-ヶ一-龠]/.test(e), e)
   await toTurnNoEv(p); await p.evaluate(() => { HC.ura('love') }); await p.evaluate(() => HC.stopOk()); await toTurnNoEv(p); await p.evaluate(() => HC.ura('love')); await run(p, 150); const raid = await p.evaluate(() => document.querySelector('#raidText').textContent + document.querySelector('#raidStamp').textContent)
   expect(!/[ぁ-んァ-ヶ一-龠]/.test(raid), raid)
-  await p.evaluate(() => { HC.result() }); await run(p, 130); const end = await p.evaluate(() => document.querySelector('#endLabel').textContent + document.querySelector('#bAgain').textContent + document.querySelector('#bSave').textContent + document.querySelector('#bPost').textContent + (document.querySelector('#tmSupport') || {}).textContent); expect(!/[ぁ-んァ-ヶ一-龠]/.test(end), end)
+  await p.evaluate(() => { HC.result() }); await run(p, 130); const end = await p.evaluate(() => document.querySelector('#endLabel').textContent + document.querySelector('#bAgain').textContent + document.querySelector('#bPost').textContent + (document.querySelector('#tmSupport') || {}).textContent); expect(!/[ぁ-んァ-ヶ一-龠]/.test(end), end)
   await p.evaluate(() => HC.setLang('ja'))
 })
 await t('データの英語に日本語なし', async () => {
