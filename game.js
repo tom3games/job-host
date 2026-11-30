@@ -2,7 +2,7 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=16'
+import { drawPayslip, totals } from './payslip.js?v=17'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
@@ -24,7 +24,7 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=16'
+const V = '?v=17'
 const IMG = {}
 const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass']
 // 最初の画面に要る物だけ待つ。コールの絵や事件の人物は準備完了のあと裏で読む
@@ -116,6 +116,7 @@ function seat() {
 }
 // 3択: 本音の返事＋ほかの型から2つ。童顔の人の最初の一言だけ、1つが身分証
 function makeChoices(t, node, kind) {
+  if (kind === 'free') return t.shuffle([...node.o])
   const hit = node.o.find(o => o.st === t.want), rest = t.shuffle(node.o.filter(o => o.st !== t.want)).slice(0, 2)
   if (kind === 'hello' && t.gag === 'young' && !t.checked) rest[1] = T.ID_OPT
   return t.shuffle([hit, ...rest])
@@ -142,6 +143,7 @@ function present(node, kind, again) {
     if (t.switchNow) { t.switchNow = false; setClue(tx(T.SWITCH), 'tip') }
     else if (kind === 'hello' && store.get('jh_tut_i') !== '1') { store.set('jh_tut_i', '1'); setClue(L().tut.items, 'tip') }
     else if (store.get('jh_tut') !== '1' && bottleReady(t)) { store.set('jh_tut', '1'); setClue(L().tut.bottle, 'tip') }
+    else if (kind === 'free') setClue(tx(T.RAP.freeClue), 'tip')
     else if (GAGTALK[t.gag]) { const d = GAGTALK[t.gag].deny[t.want]; setClue(tx(d[(t.gest0 + t.ex) % d.length])) }
     else setClue(tx(t.curGest))
   }
@@ -157,13 +159,13 @@ function choose(i) {
   const c = t.choices[i]; if (!c) return false
   t.state = 'react'; setCards(t.choices, true); refreshBottle(); G.clock = null
   if (c.st === 'i') return idCheck(t, true)
-  const hit = c.st === t.want
-  setMood(t, hit ? NUM.HIT : NUM.MISS); t.sil = 0; hit ? t.hits++ : t.misses++
+  const free = t.kind === 'free', hit = free ? c.st === 'r' : c.st === t.want
+  setMood(t, hit ? (free ? T.RAP.freeHit : NUM.HIT) : NUM.MISS); t.sil = 0; hit ? t.hits++ : t.misses++
   G.log.push(`${t.g.k}:${t.kind}:${c.st}:${hit ? 'H' : 'M'}`)
   const gt = GAGTALK[t.gag], cold = gt ? gt.miss : T.COLD[t.want]
-  if (hit && gt && t.kind !== 'hello') t.tsunHit = (t.tsunHit || 0) + 1
-  const good = gt && t.kind !== 'hello' ? gt.hit[((t.tsunHit || 1) - 1) % gt.hit.length] : c.r
-  react(t, hit ? good : cold[(t.misses + t.ex) % cold.length], hit ? 'h' : 'c', advance)
+  if (hit && gt && !free && t.kind !== 'hello') t.tsunHit = (t.tsunHit || 0) + 1
+  const good = free ? c.r : gt && t.kind !== 'hello' ? gt.hit[((t.tsunHit || 1) - 1) % gt.hit.length] : c.r
+  react(t, hit ? good : free ? c.r : cold[(t.misses + t.ex) % cold.length], hit ? 'h' : 'c', advance)
   return true
 }
 function react(t, line, face, then) {
@@ -188,6 +190,8 @@ function advance() {
 function next() {
   const t = G.tb
   if (t.ex >= NUM.MAXEX - 1) return present(t.close, 'close')
+  // Dayun: 決まった往復でフリースタイル（韻で返す早押し）
+  if (t.gag === 'rap' && T.RAP.freeAt.includes(t.ex) && !(t.freeDone || []).includes(t.ex)) { (t.freeDone = t.freeDone || []).push(t.ex); t.freeQ = t.freeQ || t.shuffle(T.RAP.free); return present(t.freeQ[t.freeDone.length - 1], 'free') }
   if (t.kind === 'topic' && t.si + 1 < t.ti.length) { t.si++; return present(t.ti[t.si], 'topic') }
   if (!t.topics.length) return present(t.close, 'close')
   t.ti = t.topics.shift(); t.si = 0; present(t.ti[0], 'topic')
@@ -683,7 +687,7 @@ window.HC = {
     const t = G.tb, c = t && t.choices, ev = G.ev
     return { mode: G.mode, phase: t ? t.state : null, kind: t ? t.kind : null, ex: t ? t.ex : 0, mood: t ? t.mood : null, k: t ? t.g.k : null, gag: t ? t.gag : null, ready: !!(t && bottleReady(t)), tier: t ? t.tier : 0,
       items: t ? [...t.items] : [], itemsW: t ? t.items.map(k => T.ITEMS[k].w) : [], gestW: t && t.curGest ? t.curGest.w : null, wallet: t ? t.walletItem : null, said: !!(t && t.said), checked: !!(t && t.checked), young: !!(t && t.gag === 'young'),
-      line: t && t.node ? t.node.s.ja : null, styles: c ? c.map(o => o.st) : [], texts: c ? c.map(o => o.t.ja) : [], cards: [...document.querySelectorAll('#cards .card')].map(b => b.textContent), _want: t ? t.want : null, grades: c && t ? c.map(o => o.st === t.want ? 'H' : 'M') : [],
+      line: t && t.node ? t.node.s.ja : null, styles: c ? c.map(o => o.st) : [], texts: c ? c.map(o => o.t.ja) : [], cards: [...document.querySelectorAll('#cards .card')].map(b => b.textContent), _want: t ? t.want : null, grades: c && t ? c.map(o => o.st === (t.kind === 'free' ? 'r' : t.want) ? 'H' : 'M') : [],
       ev: ev ? { k: ev.k, kind: ev.E.kind, state: ev.state, shown: ev.shown, cue: ev.cue ? ev.cue.k : null, opts: ev.order.map(i => ev.E.opts[i].k), taps: ev.taps, need: ev.E.need || 0 } : null,
       left: G.clock ? G.clock.t1 - G.t : null, limit: G.clock ? G.clock.t1 - G.clock.t0 : null, foam: foamLeft(),
       sales: t ? t.spent : 0, bottles: G.bottles, ended: G.ended, warns: G.warns, minors: G.minors, strikes: t ? t.strikes : 0, happy: !!(t && t.happy), silent: G.silent || 0, evOk: G.evOk || 0, evAll: G.evAll || 0, hits: t ? t.hits : 0, misses: t ? t.misses : 0,

@@ -136,8 +136,9 @@ await t('[推理] 3択には毎回、本音の返事がちょうど1つ。ほか
     await fresh(seed, k)
     for (let i = 0; i < 14; i++) {
       const s = await toTurnNoEv(p); if (s.mode !== 'play') break
-      const hits = s.styles.filter(st => st === s._want).length, cardsOk = s.cards.every(c => s.texts.includes(c)), bub = s.gag === 'oji' ? /^ほ/.test(s.bubble) && s.clue.includes(s.line) : s.bubble === s.line
-      if (hits !== 1 || new Set(s.styles).size !== 3 || !cardsOk || !bub) bad.push(`${k}:${s.line}:${s.styles}`); n++
+      // Dayun のフリースタイルは「韻を踏んだ返し（r）がちょうど1つ・ほか2つは x」
+      const free = s.kind === 'free', hits = s.styles.filter(st => st === (free ? 'r' : s._want)).length, cardsOk = s.cards.every(c => s.texts.includes(c)), bub = s.gag === 'oji' ? /^ほ/.test(s.bubble) && s.clue.includes(s.line) : s.bubble === s.line
+      if (hits !== 1 || (free ? s.styles.filter(st => st === 'x').length !== 2 : new Set(s.styles).size !== 3) || !cardsOk || !bub) bad.push(`${k}:${s.line}:${s.styles}`); n++
       await p.evaluate(() => { const s = HC.state(); HC.choose(Math.random() < .7 ? s.grades.indexOf('H') : s.grades.indexOf('M')) })
     }
   }

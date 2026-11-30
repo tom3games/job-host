@@ -5,7 +5,7 @@
 // 3つとも「ありそうな返事」で、口調の丁寧さはそろえる。当たり外れは本音との合い方だけで決まる（tools/dialogue.mjs が型の重複・字数を検算）
 window.HT = (() => {
   const P = s => { const i = s.indexOf('|'); return i < 0 ? { ja: s, en: s } : { ja: s.slice(0, i).trim(), en: s.slice(i + 1).trim() } }
-  const O = s => { const m = s.match(/^([ljpqsi]) (.+?) > (.+)$/); if (!m) throw new Error('bad option: ' + s); return { st: m[1], t: P(m[2]), r: P(m[3]) } }
+  const O = s => { const m = s.match(/^([ljpqsirx]) (.+?) > (.+)$/); if (!m) throw new Error('bad option: ' + s); return { st: m[1], t: P(m[2]), r: P(m[3]) } }
   const S = (line, ...opts) => ({ s: P(line), o: opts.map(O) })
   const WANTS = ['l', 'j', 'p', 'q', 's']
   const WANT_NAME = { l: P('聞いてほしい|wants to be heard'), j: P('笑わせてほしい|wants to laugh'), p: P('褒めてほしい|wants a compliment'), q: P('気遣ってほしい|wants to be looked after'), s: P('そっとしてほしい|wants quiet') }
@@ -256,12 +256,34 @@ window.HT = (() => {
         'p その金髪、照明で映えたでしょうね|That blonde must have glowed on stage > 分かる？今日いちばん光ってた|Right? Brightest thing up there',
         'q 喉、使い切ったでしょう。温かいの頼みます|Your voice is spent. Something warm? > え、そこ気づく？助かる|You noticed? Thank you',
         's （何も言わずに、おしぼりを渡す）|(Hand her a towel, say nothing) > ……そう、今それ|...Yes. Exactly that'),
-      lines: LN({ buy: ['EPのお祝いってことで、開けよ|Call it a toast to the EP. Open it'], last: '今夜はここまで。次はライブで会お|That is it tonight. See you at a show', over: 'それは武道館に立ってからね|After I play Budokan', early: 'まだイントロだよ？|We are still in the intro', early2: 'サビの前に煽りすぎ|Too much hype before the hook', silent: ['……ビート止まってるよ|...The beat stopped', 'ここ、8小節空けるの？|Eight empty bars here?', '……で、返しは？|...And your comeback?'], bored: 'それ、さっきのバースと同じ|Same verse as before', good: '今夜の話、曲にするかも|Tonight might become a song', ok: 'いい夜だった。帰って寝る|Good night. Going home to sleep', bad: '今夜は早めに帰って曲作るわ|Heading home early to make music' }) },
+      lines: LN({ buy: ['EPのお祝い！開けよ開けよ|Toast to the EP! Pop it, pop it'], last: '今夜はここまで。続きは次のライブで|That is it tonight. More at the next show', over: 'それは武道館に立ってからね|After I play Budokan', early: 'まだイントロだよ？|We are still in the intro', early2: 'サビ前に煽りすぎ。ブーイングするよ|Too much hype before the hook. I will boo', silent: ['……ビート止まってるよ|...The beat stopped', 'ここ、8小節空けるの？|Eight empty bars here?', '……で、返しは？|...And your comeback?'], bored: 'それ、さっきのバースと同じ|Same verse as before', good: '次の曲のタイトル、あなたの名前にするかも|My next song might be named after you', ok: 'いい夜だった。帰って寝る|Good night. Going home to sleep', bad: 'この店のこと、次の曲でちょっとだけディスるね|I might diss this place a little in my next song' }) },
   ]
   // Dayun: 当たると返しを褒めてメモする・外すとビートが止まる。本音は口ずさむ韻の一行に出る
   const RAP = {
     hit: [P('今の返し、リリックにもらっていい？|Can I put that line in a lyric?'), P('ちょっと待って、メモる|Hold on, writing that down'), P('韻は踏んでないのに、刺さった|No rhyme, but it hit'), P('それ、フックに使えるかも|That could be a hook')],
-    miss: [P('あ、ビート止まった|Oh, the beat stopped'), P('そのフロウ、ちょっとズレてる|Your flow is a bit off'), P('うーん、今のは次のテイクで|Hmm, let us retake that'), P('今のはスキップで|Skip that one')],
+    miss: [P('あ、ビート止まった|Oh, the beat stopped'), P('そのフロウ、ちょっとズレてる|Your flow is a bit off'), P('今のバース、0点|That verse? Zero points'), P('それ、韻もオチも無いじゃん|No rhyme, no punchline')],
+    // フリースタイル（会話の途中に2回）: 本人が1小節を投げ、韻を踏んだ返し（r）を選ぶ早押し。x は韻を踏んでいない返し
+    free: [
+      S('（ビートを口で刻む）ライブ終わりで、喉カラカラ|(Beatboxing) Show is over, my throat is dry',
+        'r 注ぐよグラスに、サラサラ|Then I will pour, your glass piled high > 韻踏めるホスト、初めて見た|First host I have seen who can rhyme',
+        'x 温かいお茶、頼みましょうか|Shall I order some warm tea? > ……優しいけど、そうじゃない|...Sweet, but that is not it',
+        'x 僕も今日は、立ちっぱなしで|I was on my feet all day too > ……で、韻は？|...And the rhyme?'),
+      S('（ビートを口で刻む）今夜積もうか、シャンパンタワー|(Beatboxing) Stack it tonight, the champagne tower',
+        'r 君の声なら、百倍パワー|With your voice, a hundred times the power > いいじゃん、今のアンサー|Nice, that answer',
+        'x タワーは高いので、また今度|The tower is pricey, next time > 現実的すぎ|Too realistic',
+        'x グラス、足りてますか？|Do you have enough glasses? > 足りてるよ。韻が足りない|Glasses yes. Rhymes no'),
+      S('（ビートを口で刻む）眠らない街、歌舞伎町|(Beatboxing) The town that never sleeps, Kabukicho',
+        'r 乾杯しよう、指名一丁|Raise a glass, one nomination, let us go > やば、ちゃんと踏んでる|Wow, you actually rhymed',
+        'x 夜はまだまだ長いですよ|The night is still young > それ、普通の会話|That is just small talk',
+        'x 僕、この街まだ3日目です|I have been here three days > ……知らんがな|...Did not ask'),
+      S('（ビートを口で刻む）スタジオこもって、朝の五時|(Beatboxing) Locked in the studio, five a.m.',
+        'r なら今夜は、僕のおごり|Then tonight it is on me, my friend > ホストがおごるの？最高|A host who pays? Legend',
+        'x 寝不足はお肌に悪いですよ|Lack of sleep is bad for skin > 説教は求めてない|Did not ask for a lecture',
+        'x 五時って、朝の？夜の？|Five, morning or evening? > 朝って言ったじゃん|I said morning'),
+    ],
+    freeAt: [3, 7],
+    freeClue: P('韻を踏んで返せ|Answer with a rhyme'),
+    freeHit: 26,
     // 画面の幅で切れないよう、口ずさむ所は15字以内
     deny: {
       l: [P('（口ずさむ）言いたい事山ほど、聞く耳ほしい|(Humming) So much to say, need an ear'), P('（口ずさむ）マイク置いても、話は止まんない|(Humming) Mic down, still talking')],
