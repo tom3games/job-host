@@ -37,3 +37,5 @@
 
 ## 文字
 - Zen Antique / Zen Old Mincho / Zen Kaku Gothic New / Zen Maru Gothic / Dela Gothic One（Google Fonts, SIL OFL）
+
+- img/x_dayun*.webp: 本人（Dayun @dayun_h15）から提供された写真を参照に生成。本人の許可あり（2026-12-01）

@@ -247,7 +247,30 @@ window.HT = (() => {
         'q 並びました？まずは座って休んでください|Long line? Sit and rest first > ……並んだわよ。30分|...I did. Thirty minutes',
         's （何も言わずにメニューを渡す）|(Hand her the menu, say nothing) > ……分かってるじゃない|...You get it'),
       lines: LN({ buy: ['べ、別にあなたのために開けるんじゃないから|N-not opening this for you'], last: 'きょ、今日はここまで！|Th-that is it for today!', over: '財布の中まで見ないでよ|Stop looking in my purse', early: '出た、例のシャンパン。動画で見た|There it is. Saw it in the video', early2: 'ちょろくないって言ったでしょ|I told you I am not easy', silent: ['ちょっと、なんか言いなさいよ|Hey, say something', '無視？いい度胸じゃない|Ignoring me? Bold', '……で？|...And?'], bored: 'それ、さっきも聞いたんだけど|You said that already', good: 'また来てあげる。君に会いにじゃないから|I will come again. Not for you', ok: 'ま、話のネタにはなったわ|Well, it was something to post', bad: 'バズる理由、分からなかった|Still do not get the hype' }) },
+    // Dayun（実在のラッパー・本人から出演の申し出と写真の使用許可あり 2026-12-01）: ライブ終わりに一杯だけ飲みに来る。
+    // バズ目当て・お金を絞られる姫には描かない。推理の芯: しぐさの代わりに、口ずさむ韻の一行に本音が出る（RAP.deny）
+    { k: 'x_dayun', gag: 'rap', name: P('Dayun|Dayun'), hon: P('姫|'), wants: ['l', 'j', 'p', 'q', 's'], wallets: ['mid', 'rich'],
+      hello: S('ライブ終わり。ちょっとだけ飲んで帰る|Just got off stage. One drink, then home',
+        'l 今日のライブ、どうでした？|How did the show go? > 聞いて。最前がずっと跳んでて|Listen. The front row never stopped jumping',
+        'j じゃあ僕が、今夜のアンコール担当で|Then I will be tonight\'s encore > 何してくれんの、それ|And what exactly will you do?',
+        'p その金髪、照明で映えたでしょうね|That blonde must have glowed on stage > 分かる？今日いちばん光ってた|Right? Brightest thing up there',
+        'q 喉、使い切ったでしょう。温かいの頼みます|Your voice is spent. Something warm? > え、そこ気づく？助かる|You noticed? Thank you',
+        's （何も言わずに、おしぼりを渡す）|(Hand her a towel, say nothing) > ……そう、今それ|...Yes. Exactly that'),
+      lines: LN({ buy: ['EPのお祝いってことで、開けよ|Call it a toast to the EP. Open it'], last: '今夜はここまで。次はライブで会お|That is it tonight. See you at a show', over: 'それは武道館に立ってからね|After I play Budokan', early: 'まだイントロだよ？|We are still in the intro', early2: 'サビの前に煽りすぎ|Too much hype before the hook', silent: ['……ビート止まってるよ|...The beat stopped', 'ここ、8小節空けるの？|Eight empty bars here?', '……で、返しは？|...And your comeback?'], bored: 'それ、さっきのバースと同じ|Same verse as before', good: '今夜の話、曲にするかも|Tonight might become a song', ok: 'いい夜だった。帰って寝る|Good night. Going home to sleep', bad: '今夜は早めに帰って曲作るわ|Heading home early to make music' }) },
   ]
+  // Dayun: 当たると返しを褒めてメモする・外すとビートが止まる。本音は口ずさむ韻の一行に出る
+  const RAP = {
+    hit: [P('今の返し、リリックにもらっていい？|Can I put that line in a lyric?'), P('ちょっと待って、メモる|Hold on, writing that down'), P('韻は踏んでないのに、刺さった|No rhyme, but it hit'), P('それ、フックに使えるかも|That could be a hook')],
+    miss: [P('あ、ビート止まった|Oh, the beat stopped'), P('そのフロウ、ちょっとズレてる|Your flow is a bit off'), P('うーん、今のは次のテイクで|Hmm, let us retake that'), P('今のはスキップで|Skip that one')],
+    // 画面の幅で切れないよう、口ずさむ所は15字以内
+    deny: {
+      l: [P('（口ずさむ）言いたい事山ほど、聞く耳ほしい|(Humming) So much to say, need an ear'), P('（口ずさむ）マイク置いても、話は止まんない|(Humming) Mic down, still talking')],
+      j: [P('（口ずさむ）シリアスはパス、笑いがマスト|(Humming) Pass on serious, laughs a must'), P('（口ずさむ）ビートより先に、爆笑ほしい|(Humming) Before the beat, give me a laugh')],
+      p: [P('（口ずさむ）抜いたこの髪、気づけばナイス|(Humming) Bleached this hair, notice it, nice'), P('（口ずさむ）この服この髪、見てほしい本心|(Humming) This fit, this hair, look at me')],
+      q: [P('（口ずさむ）連日ライブで、喉がダイブ|(Humming) Show after show, voice took a dive'), P('（口ずさむ）朝まで制作、体はギリギリ|(Humming) Studio till dawn, body on the edge')],
+      s: [P('（口ずさむ）今夜は言葉より、間がほしい|(Humming) Tonight, space over words'), P('（口ずさむ）音は止めて、静けさがビート|(Humming) Kill the sound, silence is the beat')],
+    },
+  }
   // ツンデレの人: 当たり・外れの一言と、本音を裏返しに言う一言（しぐさの代わりに出す）
   const TSUN = {
     hit: [P('……ちょっと待って、今のずるい|...Wait. That was unfair'), P('……今のはノーカンだから|...That one does not count'), P('……ちょっと待って、今のずるい|...Wait. That was unfair'), P('ふ、ふーん。まあまあじゃない|Hmph. Not bad, I guess')],
@@ -265,6 +288,6 @@ window.HT = (() => {
   const HOH = { line: [P('ほう。|Hoh.'), P('ほう……|Hoh...'), P('ほう？|Hoh?'), P('ほほう。|Hoh-hoh.')], hit: P('ほう！！|HOH!!'), cold: P('ほう……。|Hoh...'), tr: P('通訳|Staff') }
 
   // 誰が来るかのくじの重み。店長の母はたまに
-  const WEIGHT = { g1: 1, g2: 1, g3: 1, g4: 1, g5: 1, g6: 1, x_tax: 0.55, x_oba: 0.55, x_oji: 0.55, x_young: 0.55, x_mom: 0.3, x_tsun: 0.8 }
-  return { WANTS, WANT_NAME, HELLO, TOPICS, CLOSE, COLD, ITEMS, EXTRA, GEST, SWITCH, GUESTS, ID_OPT, HOH, TSUN, WEIGHT }
+  const WEIGHT = { g1: 1, g2: 1, g3: 1, g4: 1, g5: 1, g6: 1, x_tax: 0.55, x_oba: 0.55, x_oji: 0.55, x_young: 0.55, x_mom: 0.3, x_tsun: 0.8, x_dayun: 0 }  // Dayun は本人の OK が出るまで 0（?guest=x_dayun でだけ来る）。OK が出たら 0.7
+  return { WANTS, WANT_NAME, HELLO, TOPICS, CLOSE, COLD, ITEMS, EXTRA, GEST, SWITCH, GUESTS, ID_OPT, HOH, TSUN, RAP, WEIGHT }
 })()
