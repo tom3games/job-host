@@ -259,8 +259,8 @@ await t('[色恋] 1回目は内勤が止めて会話が続き、2回目は営業
   const b = await p.evaluate(() => { HC.ura('tsuke'); return HC.state() }); expect(b.mode === 'raid' && b.ended === 'raid', JSON.stringify(b))
   await p.evaluate(() => HC.result()); await run(p, 130); const c = await p.evaluate(() => HC.state()); expect(c.rk === 'raid' && c.net < 0, JSON.stringify(c))
 })
-await t('[Dayun] 専用の持ち物は Dayun の卓にだけ出て、Dayun の卓には本人の話につながる物だけ出る', async () => {
-  const r = await p.evaluate(() => { const bad = []; for (const g of HC.T.GUESTS) for (let s = 1; s <= 80; s++) { const t = HC.buildPlay(s, g.k); for (const k of t.items) { const it = HC.T.ITEMS[k]; if (g.itemPool ? !g.itemPool.includes(k) : it.only) bad.push(g.k + ':' + k) } } return bad })
+await t('[持ち物] 客に合わない物は出ない（itemPool・avoidItems・addItems どおり。若い客に老眼鏡、男性に口紅、74歳に書類など）', async () => {
+  const r = await p.evaluate(() => { const bad = []; for (const g of HC.T.GUESTS) for (let s = 1; s <= 80; s++) { const t = HC.buildPlay(s, g.k); for (const k of t.items) { const it = HC.T.ITEMS[k]; const ok = g.itemPool ? g.itemPool.includes(k) : !(g.avoidItems || []).includes(k) && (!it.only || (g.addItems || []).includes(k)); if (!ok) bad.push(g.k + ':' + k) } } return bad })
   expect(!r.length, JSON.stringify(r.slice(0, 5)))
 })
 await t('[Dayun] 勧めどきが2往復続くと「私が彼女で」。色恋に乗ると営業停止・かわすと機嫌が上がって続く・勧めれば出ない', async () => {

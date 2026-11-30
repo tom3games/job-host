@@ -177,18 +177,21 @@ window.HT = (() => {
 
   // ---- 手がかり。卓の持ち物（押すと説明）としぐさ。どれも1〜2個の本音を指し、重ねると1つに絞れる
   const ITEMS = {
-    papers: { w: 'l', ...P('くしゃくしゃの会議資料。仕事で何かあった|Crumpled meeting notes. Work trouble') },
+    papers: { w: 'l', ...P('くしゃくしゃの書類。何かあって話したい|Crumpled papers. Something to vent about') },
     phone: { w: 'ls', ...P('伏せたスマホ。話したいか、触れたくないか|Phone face down. Talk, or avoid it') },
     medicine: { w: 'lq', ...P('胃薬。聞いてほしいか、体がつらいか|Stomach pills. Wants to vent, or feels bad') },
     readers: { w: 'q', ...P('老眼鏡。メニューの字が小さくてつらそう|Reading glasses. The menu is too small') },
     book: { w: 's', ...P('文庫本。ひとりの時間が好きな人|A paperback. Likes time alone') },
     earbuds: { w: 's', ...P('片耳だけイヤホン。静かにしたい|One earbud still in. Wants quiet') },
     ticket: { w: 'j', ...P('お笑いライブの半券。笑いたい夜|Comedy show stub. Wants to laugh') },
-    nose: { w: 'j', ...P('鼻メガネ。二次会帰りで浮かれてる|Joke glasses. Fresh from a party') },
+    nose: { w: 'j', ...P('鼻メガネ。笑いたくて持ってきた|Joke glasses. Brought them to laugh') },
     fish: { w: 'jp', ...P('変な魚のキーホルダー。笑いか、注目か|Goofy fish charm. Laughs, or attention') },
     mirror: { w: 'p', ...P('手鏡。今日の自分を見てほしい|Hand mirror. Wants to be seen') },
     lipstick: { w: 'p', ...P('新色の口紅。気づいてほしい|New lipstick. Wants you to notice') },
     brooch: { w: 'p', ...P('新品のブローチ。気づいてほしい|New brooch. Wants you to notice') },
+    // 年齢を選ばない「気遣って」の物（2026-12-01。q が胃薬と老眼鏡だけで、若い客にも老眼鏡が出ていた）
+    kairo: { w: 'q', ...P('使い捨てカイロ。体が冷えている|A hand warmer. Feeling cold') },
+    megusuri: { w: 'q', ...P('目薬。目が疲れている|Eye drops. Tired eyes') },
     // Dayun 専用（only の客にしか出ない）。口ずさむ一行と同じ物を指す
     nodoame: { w: 'q', only: 'x_dayun', ...P('のど飴の缶。喉を使いすぎた|Throat lozenges. Voice worn out') },
     lyrics: { w: 'l', only: 'x_dayun', ...P('書きかけの歌詞ノート。話したいことがある|Half-written lyrics. Has things to say') },
@@ -216,37 +219,37 @@ window.HT = (() => {
     { w: 'j', ...P('スマホのお笑い動画を閉じた|Closes a comedy clip on her phone') },
     { w: 'jp', ...P('鼻歌まじりで脚をゆらしている|Humming, swinging a foot') },
     { w: 'p', ...P('髪を何度も直している|Keeps fixing her hair') },
-    { w: 'p', ...P('ネイルをこちらに向けた|Turns her nails toward you') },
+    { w: 'p', ...P('指先をこちらに向けた|Turns her fingertips toward you') },
     { w: 'q', ...P('肩をさすって寒そうだ|Rubs her shoulders, cold') },
-    { w: 'q', ...P('メニューを遠ざけて目を細めた|Squints, holding the menu far') },
+    { w: 'q', ...P('目頭を押さえて、まばたきした|Presses her eyes, blinks hard') },
   ]
   const SWITCH = P('酔ってきた。目つきが変わった|Getting tipsy. Her eyes changed')
 
   // ---- 客。本音は毎回くじ（wants から1つ）。turn の客は途中で本音が変わる
   const LN = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? v.map(P) : P(v)]))
   const GUESTS = [
-    { k: 'g1', name: P('ミカ|Mika'), hon: P('姫|'), wants: ['l', 'q', 's'], wallets: ['mid', 'poor'] },
-    { k: 'g2', name: P('レイナ|Reina'), hon: P('姫|'), wants: ['p', 'j', 's'], wallets: ['rich'] },
-    { k: 'g3', name: P('ユナ|Yuna'), hon: P('姫|'), wants: ['j', 'p', 'l'], wallets: ['poor', 'mid'], turn: true },
-    { k: 'g4', name: P('ナオ|Nao'), hon: P('姫|'), wants: ['s', 'q', 'l'], wallets: ['mid', 'rich'] },
+    { k: 'g1', name: P('ミカ|Mika'), hon: P('姫|'), avoidItems: ['readers'], wants: ['l', 'q', 's'], wallets: ['mid', 'poor'] },
+    { k: 'g2', name: P('レイナ|Reina'), hon: P('姫|'), avoidItems: ['nose'], wants: ['p', 'j', 's'], wallets: ['rich'] },
+    { k: 'g3', name: P('ユナ|Yuna'), hon: P('姫|'), avoidItems: ['brooch'], addItems: ['nails', 'sticker'], wants: ['j', 'p', 'l'], wallets: ['poor', 'mid'], turn: true },
+    { k: 'g4', name: P('ナオ|Nao'), hon: P('姫|'), avoidItems: ['readers'], wants: ['s', 'q', 'l'], wallets: ['mid', 'rich'] },
     { k: 'g5', name: P('サチ|Sachi'), hon: P('姫|'), wants: ['p', 'l', 'q'], wallets: ['mid', 'rich'] },
-    { k: 'g6', name: P('カエデ|Kaede'), hon: P('姫|'), wants: ['q', 'p', 'j'], wallets: ['rich'], turn: true },
+    { k: 'g6', name: P('カエデ|Kaede'), hon: P('姫|'), avoidItems: ['nose'], wants: ['q', 'p', 'j'], wallets: ['rich'], turn: true },
     // 帳簿の人: 色恋とツケは1回で営業停止（帳簿が目印）
     { k: 'x_tax', gag: 'tax', extra: 'ledger', name: P('帳簿の人|Ledger Man'), hon: P('殿| sir'), wants: ['q', 'l', 's'], wallets: ['poor'],
       lines: LN({ buy: ['領収書は上様で|Receipt to "Sir," please'], last: '予算の上限です|That is my budget limit', over: '予算超過です|Over budget', early: '根拠のない請求です|An unfounded charge', good: 'ただの経理好きです。また|Just an accountant. Again soon', ok: '精算、完了です|Settled', bad: '記録して帰ります|Recorded. Leaving' }) },
     { k: 'x_oba', gag: 'oba', name: P('おばちゃん|Auntie'), hon: P('師匠| sensei'), wants: ['l', 'j', 'q'], wallets: ['mid'],
       lines: LN({ buy: ['説教代や、開けたる|For the lecture. Open it'], last: '今日はここまでや|That is all for today', over: '財布見てから言い|Look at my purse first', early: 'まだ早い！|Too soon!', good: '親に電話しいや|Call your mother', ok: 'ほな|Bye now', bad: 'もう知らん|I give up on you' }) },
     // ほうさん: 「ほう」しか言わない。横で内勤が通訳する。本音は持ち物と表情で読む
-    { k: 'x_oji', gag: 'oji', speech: 'hoh', name: P('ほうさん|Mr. Hoh'), hon: P('殿| sir'), wants: ['q', 'p', 'j'], wallets: ['rich'],
+    { k: 'x_oji', gag: 'oji', speech: 'hoh', name: P('ほうさん|Mr. Hoh'), hon: P('殿| sir'), avoidItems: ['lipstick'], wants: ['q', 'p', 'j'], wallets: ['rich'],
       lines: LN({ buy: ['ほう！|Hoh!'], last: 'ほう。（財布を閉じた）|Hoh. (closes wallet)', over: 'ほう……|Hoh...', early: 'ほう……？|Hoh...?', good: 'また来る。……ほう|I will be back. ...Hoh', ok: 'ほう。|Hoh.', bad: 'ほう……|Hoh...' }) },
     // 童顔の人: 26歳か未成年かは毎回くじ。最初の返事の1つが身分証
-    { k: 'x_young', gag: 'young', extra: 'pass', name: P('童顔の人|Baby-face'), hon: P('様|'), wants: ['j', 'p', 's'], wallets: ['mid'],
+    { k: 'x_young', gag: 'young', extra: 'pass', name: P('童顔の人|Baby-face'), hon: P('様|'), avoidItems: ['nose', 'brooch'], addItems: ['sticker', 'nails'], wants: ['j', 'p', 's'], wallets: ['mid'],
       lines: LN({ idOK: '26です。若く見えた？|I am 26. I look young?', idNG: '姉の服で来ました……|These are my sister\'s clothes...', good: 'また来ます！|I will come again!', ok: 'じゃあ、また|See you', bad: 'か、帰ります|I-I am going' }) },
-    { k: 'x_mom', gag: 'mom', name: P('店長の母|Manager\'s Mom'), hon: P('お母様| ma\'am'), wants: ['p', 'l', 'q'], wallets: ['rich'],
+    { k: 'x_mom', gag: 'mom', name: P('店長の母|Manager\'s Mom'), hon: P('お母様| ma\'am'), avoidItems: ['papers'], wants: ['p', 'l', 'q'], wallets: ['rich'],
       lines: LN({ buy: ['息子につけといて|Put it on my son\'s tab'], last: 'これ以上は息子が泣くわ|Any more and my son cries', good: 'あの子にご飯食べさせて|Make sure he eats', ok: 'じゃあね|Bye now', bad: 'あの子に言っとくわ|I will tell my son' }) },
     // ツンデレの人（2026-11-30 ホストが24時間で260万回見られた時に足した）: バズを見て来たのに「ちょろくない」と言い張る。
     // 推理の芯: しぐさの代わりに「口で否定した物」が本音（TSUN.deny）。当たると「……ちょっと待って、今のずるい」（本人が選んだ一言）
-    { k: 'x_tsun', gag: 'tsun', name: P('ツン子|Tsunko'), hon: P('姫|'), wants: ['l', 'j', 'p', 'q', 's'], wallets: ['mid', 'rich'],
+    { k: 'x_tsun', gag: 'tsun', name: P('ツン子|Tsunko'), hon: P('姫|'), avoidItems: ['readers', 'brooch', 'nose'], addItems: ['sticker', 'nails'], wants: ['l', 'j', 'p', 'q', 's'], wallets: ['mid', 'rich'],
       hello: S('なになに、バズってるからここ来たの？私はそんなにちょろく無いわよ|What, you think I came because you went viral? I am not that easy',
         'l じゃあ、本当は何しに来たんです？|Then why did you really come? > ……ちょっと話したかっただけ|...I just wanted to talk',
         'j ちょろくないの、顔で分かります。強そう|I can tell. You look tough > なにそれ。……ふふっ|What is that... heh',

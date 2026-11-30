@@ -2,7 +2,7 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=22'
+import { drawPayslip, totals } from './payslip.js?v=23'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
@@ -24,9 +24,9 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=22'
+const V = '?v=23'
 const IMG = {}
-const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass', 'nodoame', 'lyrics', 'sticker', 'nails', 'headphones', 'cheki']
+const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass', 'nodoame', 'lyrics', 'sticker', 'nails', 'headphones', 'cheki', 'kairo', 'megusuri']
 // 最初の画面に要る物だけ待つ。コールの絵や事件の人物は準備完了のあと裏で読む
 const FIRST = ['bg', 's_senpai', 'b1']
 const LATER = ['s_boss', 'crew', 's_naikin', 'b2', 'b3', 'tower', 'e_ex', 'e_pizza', 'x_mom', 'x_oji', 'i_purse', ...ITEMS.map(n => 'i_' + n)]
@@ -53,9 +53,10 @@ const lineOf = (t, k) => (t.g.lines && t.g.lines[k]) || D.LINE[k]
 const hasW = (o, w) => o.w.includes(w)
 
 // ---------- 1回のくじ。同じ種なら同じ客・同じ本音・同じ持ち物・同じ話題順・同じ事件
-// g.itemPool がある客はその物だけ、無い客は専用の物（only）を除いた共通の物から
+// 客に合う物だけ出す。itemPool がある客はその物だけ。無い客は共通の物から avoidItems を外し、専用の物（only）は addItems にある物だけ足す
+const itemOk = (g, k) => g.itemPool ? g.itemPool.includes(k) : !(g.avoidItems || []).includes(k) && (!T.ITEMS[k].only || (g.addItems || []).includes(k))
 function pickItems(want, r, avoid = [], g = {}) {
-  const pool = Object.keys(T.ITEMS).filter(k => hasW(T.ITEMS[k], want) && !avoid.includes(k) && (g.itemPool ? g.itemPool.includes(k) : !T.ITEMS[k].only))
+  const pool = Object.keys(T.ITEMS).filter(k => hasW(T.ITEMS[k], want) && !avoid.includes(k) && itemOk(g, k))
   const a = []; while (a.length < 2 && pool.length) a.push(pool.splice((r() * pool.length) | 0, 1)[0])
   return a
 }
