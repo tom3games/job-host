@@ -2,7 +2,7 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=19'
+import { drawPayslip, totals } from './payslip.js?v=20'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
@@ -24,7 +24,7 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=19'
+const V = '?v=20'
 const IMG = {}
 const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass']
 // 最初の画面に要る物だけ待つ。コールの絵や事件の人物は準備完了のあと裏で読む
@@ -65,7 +65,7 @@ function buildPlay(seed, guestKey, opts = {}) {
   else r()
   const wallet = pick(g.wallets), w = D.WALLET[wallet]
   const want = opts.want || pick(g.wants)
-  const items = pickItems(want, r)
+  const items = pickItems(want, r, g.avoidItems)
   const want2 = g.turn ? pick(g.wants.filter(x => x !== want)) : null
   // 事件: 2〜3回。くじで種類と順番。たまにレア
   const okEv = k => !(D.EVENTS[k].noGuest || []).includes(g.k)
@@ -77,7 +77,7 @@ function buildPlay(seed, guestKey, opts = {}) {
   const t = {
     g, gag: g.gag || null, want, want0: want, want2, switchAt: g.turn ? 5 : null, switched: false, items, extra: g.extra || null,
     wallet, walletYen: w.yen, walletItem: w.i && !g.extra ? w.i : null,
-    hello: g.hello || pick(T.HELLO), close: pick(T.CLOSE), topics: shuffle(T.TOPICS), minor: g.gag === 'young' ? r() < 0.5 : false, r, evQ, gest0: (r() * 14) | 0,
+    hello: g.hello || pick(T.HELLO), close: pick(T.CLOSE), topics: shuffle(g.topics || T.TOPICS), minor: g.gag === 'young' ? r() < 0.5 : false, r, evQ, gest0: (r() * 14) | 0,
     mood: NUM.START, spent: 0, tier: 0, strikes: 0, sil: 0, ex: 0, hits: 0, misses: 0, checked: false, happy: false,
     state: 'wait', node: null, kind: null, choices: null, ti: null, si: 0, said: false, curGest: null, away: false,
   }
@@ -141,11 +141,11 @@ function present(node, kind, again) {
     say(tx(T.HOH.line[(t.ex + t.gest0) % T.HOH.line.length])); setClue(`${tx(T.HOH.tr)}「${tx(node.s)}」`, 'tr')
   } else {
     say(tx(node.s))
-    if (t.switchNow) { t.switchNow = false; setClue(tx(T.SWITCH), 'tip') }
+    if (kind === 'free') setClue(tx(T.RAP.freeClue), 'tip')
+    else if (kind === 'kanojo') setClue(tx(T.RAP.kanojo.clue))
+    else if (t.switchNow) { t.switchNow = false; setClue(tx(T.SWITCH), 'tip') }
     else if (kind === 'hello' && store.get('jh_tut_i') !== '1') { store.set('jh_tut_i', '1'); setClue(L().tut.items, 'tip') }
     else if (store.get('jh_tut') !== '1' && bottleReady(t)) { store.set('jh_tut', '1'); setClue(L().tut.bottle, 'tip') }
-    else if (kind === 'free') setClue(tx(T.RAP.freeClue), 'tip')
-    else if (kind === 'kanojo') setClue(tx(T.RAP.kanojo.clue))
     else if (GAGTALK[t.gag]) { const d = GAGTALK[t.gag].deny[t.want]; setClue(tx(d[(t.gest0 + t.ex) % d.length])) }
     else setClue(tx(t.curGest))
   }
@@ -162,13 +162,14 @@ function choose(i) {
   t.state = 'react'; setCards(t.choices, true); refreshBottle(); G.clock = null
   if (c.st === 'i') return idCheck(t, true)
   // 色恋に乗ったら、客の一言のあとその場で営業停止
-  if (c.st === 'k') { G.log.push(t.g.k + ':kanojo-k'); react(t, c.r, 'h', () => raid('love')); return true }
+  if (c.st === 'k') { G.log.push(t.g.k + ':kanojo-k'); react(t, c.r, 'c', () => raid('love')); return true }
   const free = t.kind === 'free' || t.kind === 'kanojo', hit = free ? c.st === 'r' : c.st === t.want
   setMood(t, hit ? (t.kind === 'kanojo' ? T.RAP.kanojo.hit : free ? T.RAP.freeHit : NUM.HIT) : NUM.MISS); t.sil = 0; hit ? t.hits++ : t.misses++
   G.log.push(`${t.g.k}:${t.kind}:${c.st}:${hit ? 'H' : 'M'}`)
   const gt = GAGTALK[t.gag], cold = gt ? gt.miss : T.COLD[t.want]
   if (hit && gt && !free && t.kind !== 'hello') t.tsunHit = (t.tsunHit || 0) + 1
-  const good = free ? c.r : gt && t.kind !== 'hello' ? gt.hit[((t.tsunHit || 1) - 1) % gt.hit.length] : c.r
+  const rapLine = t.gag === 'rap' && !free && t.kind !== 'hello' && 'ljp'.includes(c.st) && t.hits % 2 === 0
+  const good = free ? c.r : rapLine ? gt.hit[(t.hits / 2) % gt.hit.length] : t.gag === 'tsun' && t.kind !== 'hello' ? gt.hit[((t.tsunHit || 1) - 1) % gt.hit.length] : c.r
   react(t, hit ? good : free ? c.r : cold[(t.misses + t.ex) % cold.length], hit ? 'h' : 'c', advance)
   return true
 }
@@ -188,7 +189,7 @@ function advance() {
   t.readyRun = bottleReady(t) && !t.offered ? (t.readyRun || 0) + 1 : 0; t.offered = false
   if (leaving(t) || t.kind === 'close') return leave()
   // 途中で本音が変わる客。持ち物が入れ替わり、しぐさの行で合図
-  if (t.switchAt != null && !t.switched && t.ex >= t.switchAt) { t.switched = true; t.want = t.want2; t.items = pickItems(t.want, t.r, t.items); t.itemsAt = G.t; t.switchNow = true; G.log.push(`${t.g.k}:switch:${t.want}`) }
+  if (t.switchAt != null && !t.switched && t.ex >= t.switchAt) { t.switched = true; t.want = t.want2; t.items = pickItems(t.want, t.r, t.items.concat(t.g.avoidItems || [])); t.itemsAt = G.t; t.switchNow = true; G.log.push(`${t.g.k}:switch:${t.want}`) }
   const e = t.evQ.find(e => !e.done && t.ex >= e.at)
   if (e && t.ex < NUM.MAXEX - 1) { e.done = true; return startEvent(e) }
   next()
@@ -197,16 +198,16 @@ function next() {
   const t = G.tb
   if (t.ex >= NUM.MAXEX - 1) return present(t.close, 'close')
   // Dayun: ボトルを勧められる機嫌が2往復続いたのに勧めてこないと「私が彼女でいいんじゃない…？」（1回だけ）
-  if (t.gag === 'rap' && !t.kanojoDone && t.readyRun >= 2 && t.ex < NUM.MAXEX - 2) { t.kanojoDone = true; G.log.push(t.g.k + ':kanojo'); return present({ s: T.RAP.kanojo.s, o: [] }, 'kanojo') }
+  if (t.gag === 'rap' && !t.kanojoDone && t.readyRun >= 2 && t.ex >= 5 && !t.said && bottleReady(t) && t.ex < NUM.MAXEX - 2) { t.kanojoDone = true; G.log.push(t.g.k + ':kanojo'); return present({ s: T.RAP.kanojo.s, o: [] }, 'kanojo') }
   // Dayun: 決まった往復でフリースタイル（韻で返す早押し）
-  if (t.gag === 'rap' && T.RAP.freeAt.includes(t.ex) && !(t.freeDone || []).includes(t.ex)) { (t.freeDone = t.freeDone || []).push(t.ex); t.freeQ = t.freeQ || t.shuffle(T.RAP.free); return present(t.freeQ[t.freeDone.length - 1], 'free') }
-  if (t.kind === 'topic' && t.si + 1 < t.ti.length) { t.si++; return present(t.ti[t.si], 'topic') }
+  if (t.gag === 'rap') { const n = (t.freeDone || []).length; if (n < T.RAP.freeAt.length && t.ex >= T.RAP.freeAt[n] && t.ex < NUM.MAXEX - 1) { (t.freeDone = t.freeDone || []).push(t.ex); t.freeQ = t.freeQ || t.shuffle(T.RAP.free); return present(t.freeQ[n], 'free') } }
+  if (t.ti && t.si + 1 < t.ti.length) { t.si++; return present(t.ti[t.si], 'topic') }
   if (!t.topics.length) return present(t.close, 'close')
   t.ti = t.topics.shift(); t.si = 0; present(t.ti[0], 'topic')
 }
 function silence() {
   const t = G.tb; t.state = 'react'; setCards(t.choices, true); t.sil++; G.silent++; setMood(t, NUM.SILENT); G.log.push(t.g.k + ':silent'); G.clock = null
-  const a = lineOf(t, 'silent'); react(t, Array.isArray(a) ? a[G.silent % a.length] : a, 'c', advance)
+  const a = t.kind === 'kanojo' ? T.RAP.kanojo.silent : lineOf(t, 'silent'); react(t, Array.isArray(a) ? a[G.silent % a.length] : a, 'c', advance)
 }
 function idCheck(t, asReply) {
   t.checked = true; G.log.push(t.g.k + ':id'); G.clock = null
