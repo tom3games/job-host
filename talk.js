@@ -256,7 +256,7 @@ window.HT = (() => {
         'p その金髪、照明で映えたでしょうね|That blonde must have glowed on stage > 分かる？今日いちばん光ってた|Right? Brightest thing up there',
         'q 喉、使い切ったでしょう。温かいの頼みます|Your voice is spent. Something warm? > え、そこ気づく？助かる|You noticed? Thank you',
         's （何も言わずに、おしぼりを渡す）|(Hand her a towel, say nothing) > ……そう、今それ|...Yes. Exactly that'),
-      lines: LN({ buy: ['EPのお祝い！開けよ開けよ|Toast to the EP! Pop it, pop it'], last: '今夜はここまで。続きは次のライブで|That is it tonight. More at the next show', over: 'それは武道館に立ってからね|After I play Budokan', early: 'まだイントロだよ？|We are still in the intro', early2: 'サビ前に煽りすぎ。ブーイングするよ|Too much hype before the hook. I will boo', silent: ['……ビート止まってるよ|...The beat stopped', 'ここ、8小節空けるの？|Eight empty bars here?', '……で、返しは？|...And your comeback?'], bored: 'それ、さっきのバースと同じ|Same verse as before', good: '次の曲のタイトル、あなたの名前にするかも|My next song might be named after you', ok: 'いい夜だった。帰って寝る|Good night. Going home to sleep', bad: 'この店のこと、次の曲でちょっとだけディスるね|I might diss this place a little in my next song' }) },
+      lines: LN({ buy: ['EPのお祝い！開けよ開けよ|Toast to the EP! Pop it, pop it'], last: '今夜はここまで。続きは次のライブで|That is it tonight. More at the next show', over: 'それは武道館に立ってからね|After I play Budokan', early: 'まだイントロだよ？|We are still in the intro', early2: 'サビ前に煽りすぎ。ブーイングするよ|Too much hype before the hook. I will boo', silent: ['……ビート止まってるよ|...The beat stopped', 'ここ、8小節空けるの？|Eight empty bars here?', '……で、返しは？|...And your comeback?'], bored: 'それ、さっきのバースと同じ|Same verse as before', good: '次の曲のタイトル、あなたの名前にするかも|My next song might be named after you', ok: 'いい夜だった。帰って寝る|Good night. Going home to sleep', bad: 'まあ、ほとばしるパトスは気に入ったよ|Well, I did like your raw passion' }) },
   ]
   // Dayun: 当たると返しを褒めてメモする・外すとビートが止まる。本音は口ずさむ韻の一行に出る
   const RAP = {
