@@ -8,7 +8,7 @@
     card: ['snd/card1.mp3', 'snd/card2.mp3'], clink: ['snd/clink1.mp3', 'snd/clink2.mp3', 'snd/clink3.mp3'], cork: 'snd/cork.mp3', pour: 'snd/pour.mp3',
     step: ['snd/step1.mp3', 'snd/step2.mp3'], tap: 'snd/tap.mp3', win: 'snd/win.mp3', win2: 'snd/win2.mp3', lose: 'snd/lose.mp3',
     stamp: 'snd/stamp1.mp3', siren: 'snd/siren.mp3', coins: 'snd/coins.mp3', thwack: 'snd/thwack.mp3', applause: 'snd/applause.mp3',
-    tip: 'snd/tip.mp3', splash: 'snd/splash.mp3', wipe: ['snd/wipe1.mp3', 'snd/wipe2.mp3'], door: 'snd/door.mp3', bell: 'snd/bell.mp3', paper: 'snd/paper.mp3', shutter: 'snd/shutter.mp3', giggle: 'snd/giggle.mp3', drop: 'snd/drop.mp3',
+    tip: 'snd/tip.mp3', splash: 'snd/splash.mp3', wipe: ['snd/wipe1.mp3', 'snd/wipe2.mp3'], door: 'snd/door.mp3', bell: 'snd/bell.mp3', paper: 'snd/paper.mp3', shutter: 'snd/shutter.mp3', giggle: 'snd/giggle-short.mp3', drop: 'snd/drop.mp3',
   })
   const CUE = {
     card: [['card', { vol: 0.5 }]], good: [['clink', { vol: 0.5 }]], bad: [['thwack', { vol: 0.35, rate: 1.1 }]], tap: [['tap', { vol: 0.5, jitter: 0 }]],

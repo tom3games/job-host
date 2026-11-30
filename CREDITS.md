@@ -26,7 +26,7 @@
 - snd/bell.mp3: Bell dings/chimes / PWL / CC0
 - snd/paper.mp3: 100 CC0 SFX / rubberduck / CC0
 - snd/shutter.mp3: 100 CC0 SFX #2 / rubberduck / CC0
-- snd/giggle.mp3: Group giggling / Nocturnal_Vanguard / CC0
+- snd/giggle-short.mp3（頭の1.8秒に切り出し・最後を消す）: Group giggling / Nocturnal_Vanguard / CC0
 - snd/drop.mp3: 50 RPG sound effects / Kenney / CC0
 
 ## 画像
