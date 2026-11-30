@@ -137,8 +137,8 @@ await t('[推理] 3択には毎回、本音の返事がちょうど1つ。ほか
     for (let i = 0; i < 14; i++) {
       const s = await toTurnNoEv(p); if (s.mode !== 'play') break
       // Dayun のフリースタイルは「韻を踏んだ返し（r）がちょうど1つ・ほか2つは x」
-      const free = s.kind === 'free', hits = s.styles.filter(st => st === (free ? 'r' : s._want)).length, cardsOk = s.cards.every(c => s.texts.includes(c)), bub = s.gag === 'oji' ? /^ほ/.test(s.bubble) && s.clue.includes(s.line) : s.bubble === s.line
-      if (hits !== 1 || (free ? s.styles.filter(st => st === 'x').length !== 2 : new Set(s.styles).size !== 3) || !cardsOk || !bub) bad.push(`${k}:${s.line}:${s.styles}`); n++
+      const free = s.kind === 'free' || s.kind === 'kanojo', hits = s.styles.filter(st => st === (free ? 'r' : s._want)).length, cardsOk = s.cards.every(c => s.texts.includes(c)), bub = s.gag === 'oji' ? /^ほ/.test(s.bubble) && s.clue.includes(s.line) : s.bubble === s.line
+      if (hits !== 1 || (s.kind === 'free' ? s.styles.filter(st => st === 'x').length !== 2 : new Set(s.styles).size !== 3) || !cardsOk || !bub) bad.push(`${k}:${s.line}:${s.styles}`); n++
       await p.evaluate(() => { const s = HC.state(); HC.choose(Math.random() < .7 ? s.grades.indexOf('H') : s.grades.indexOf('M')) })
     }
   }
@@ -258,6 +258,29 @@ await t('[色恋] 1回目は内勤が止めて会話が続き、2回目は営業
   await p.evaluate(() => HC.stopOk()); const s = await toTurnNoEv(p); expect(s.mode === 'play' && s.k === 'g4', 'continue ' + JSON.stringify(s))
   const b = await p.evaluate(() => { HC.ura('tsuke'); return HC.state() }); expect(b.mode === 'raid' && b.ended === 'raid', JSON.stringify(b))
   await p.evaluate(() => HC.result()); await run(p, 130); const c = await p.evaluate(() => HC.state()); expect(c.rk === 'raid' && c.net < 0, JSON.stringify(c))
+})
+await t('[Dayun] 勧めどきが2往復続くと「私が彼女で」。色恋に乗ると営業停止・かわすと機嫌が上がって続く・勧めれば出ない', async () => {
+  const run = async pick => {
+    await fresh(11, 'x_dayun'); let s
+    for (let i = 0; i < 12; i++) {
+      s = await toTurnNoEv(p); if (s.mode !== 'play' || s.kind === 'kanojo') break
+      await p.evaluate(() => { HC.G.tb.mood = 95; HC.choose(HC.state().grades.indexOf('H')) })
+    }
+    if (!s || s.kind !== 'kanojo') return { kind: s && s.kind, ex: s && s.ex }
+    const before = s.mood, st = s.styles.join('')
+    await p.evaluate(k => HC.choose(HC.state().styles.indexOf(k)), pick)
+    for (let i = 0; i < 80; i++) { await p.evaluate(() => HC.dbg.step(10)); const a = await p.evaluate(() => HC.state()); if (a.mode === 'raid' || (a.phase === 'turn' && a.kind !== 'kanojo')) return { got: true, st, before, after: a.mood, mode: a.mode, ended: a.ended, line: s.line } }
+    return { got: true, st, stuck: true }
+  }
+  const k = await run('k'); expect(k.got && k.mode === 'raid' && k.ended === 'raid', JSON.stringify(k))
+  expect([...'krx'].every(c => k.st.includes(c)), 'styles ' + k.st)
+  const r = await run('r'); expect(r.got && r.mode === 'play', JSON.stringify(r))
+  // 勧めどきでボトルを勧め続けると、彼女の場面は出ない
+  await fresh(11, 'x_dayun'); let seen = false
+  for (let i = 0; i < 14; i++) { const s = await toTurnNoEv(p); if (s.mode !== 'play') break; if (s.kind === 'kanojo') seen = true
+    await p.evaluate(() => { const s = HC.state(); if (s.ready) HC.offerBottle(); else HC.choose(s.grades.indexOf('H')) }) }
+  expect(!seen, 'bottle offered but kanojo appeared')
+  return { k: k.line, rMood: [r.before, r.after] }
 })
 await t('[色恋] 帳簿の人の前では1回で営業停止', async () => {
   await fresh(2, 'x_tax'); await toTurnNoEv(p); const a = await p.evaluate(() => { HC.ura('love'); return HC.state() }); expect(a.mode === 'raid', JSON.stringify(a))

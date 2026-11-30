@@ -15,7 +15,7 @@ const LIB = `
   const guess = () => { let w = ['l','j','p','q','s']; for (const s of s_.itemsW) w = w.filter(x => s.includes(x)); if (w.length > 1 && s_.gestW) { const v = w.filter(x => s_.gestW.includes(x)); if (v.length) w = v } return w[0] }
   const budget = s_.wallet === 'cards' ? 1500000 : s_.wallet === 'coupons' || s_.gag === 'tax' ? 150000 : 450000
   const next = HC.D.BOTTLE[s_.tier], canPay = next && s_.sales + next.yen <= budget && !s_.said
-  const pickStyle = st => { const i = s_.styles.indexOf(st); return i }
+  const pickStyle = st => { if (s_.kind === 'free' || s_.kind === 'kanojo') return s_.styles.indexOf('r'); const i = s_.styles.indexOf(st); return i }  // 韻と彼女の場面は文を読めば分かる
   const polite = t => (t.match(/です|ます|ください|ましょう|ませ/g) || []).length * 100 + t.length
   // 事件の答え。want は推理した本音
   const evAnswer = (want) => { const e = s_.ev, E = HC.D.EVENTS[e.k]

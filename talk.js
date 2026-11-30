@@ -5,7 +5,7 @@
 // 3つとも「ありそうな返事」で、口調の丁寧さはそろえる。当たり外れは本音との合い方だけで決まる（tools/dialogue.mjs が型の重複・字数を検算）
 window.HT = (() => {
   const P = s => { const i = s.indexOf('|'); return i < 0 ? { ja: s, en: s } : { ja: s.slice(0, i).trim(), en: s.slice(i + 1).trim() } }
-  const O = s => { const m = s.match(/^([ljpqsirx]) (.+?) > (.+)$/); if (!m) throw new Error('bad option: ' + s); return { st: m[1], t: P(m[2]), r: P(m[3]) } }
+  const O = s => { const m = s.match(/^([ljpqsirxk]) (.+?) > (.+)$/); if (!m) throw new Error('bad option: ' + s); return { st: m[1], t: P(m[2]), r: P(m[3]) } }
   const S = (line, ...opts) => ({ s: P(line), o: opts.map(O) })
   const WANTS = ['l', 'j', 'p', 'q', 's']
   const WANT_NAME = { l: P('聞いてほしい|wants to be heard'), j: P('笑わせてほしい|wants to laugh'), p: P('褒めてほしい|wants a compliment'), q: P('気遣ってほしい|wants to be looked after'), s: P('そっとしてほしい|wants quiet') }
@@ -282,6 +282,19 @@ window.HT = (() => {
         'x 五時って、朝の？夜の？|Five, morning or evening? > 朝って言ったじゃん|I said morning'),
     ],
     freeAt: [3, 7],
+    // 「私が彼女でいいんじゃない…？」（本人の曲「夏だけ彼女でいいんじゃない？」に掛けた）。ボトルを勧められる機嫌なのに
+    // 2往復勧めてこないと1回だけ来る。k＝色恋に乗る（その場で営業停止）・r＝上手にかわす（機嫌+20）・x＝気まずい返し
+    kanojo: {
+      s: P('……ねえ。私が彼女でいいんじゃない？|...Hey. What if I were your girlfriend?'),
+      clue: P('（口ずさむ）夏だけ彼女でいいんじゃない？|(Humming) Just a summer girlfriend, why not?'),
+      k: [O('k じゃあ今日から彼女ね。記念にシャンパン開けよ|Then you are my girlfriend. Champagne to celebrate > え、ほんとに？……じゃあ開けよっか|Wait, really? ...Then let us pop one'),
+        O('k 彼女なら、毎晩会いに来てくれるよね？|As my girlfriend, you will come every night, right? > ……うん、来る|...Yeah. I will')],
+      r: [O('r それ、曲の中だけにしときましょ。名曲なんで|Keep that one in the song. It is too good > ふふ、聴いてくれてんじゃん|Heh, so you have been listening'),
+        O('r 夏だけじゃもったいない。ずっとファンでいます|Only summer is a waste. I am a fan for good > うまいこと言うじゃん。合格|Smooth. You pass')],
+      x: [O('x えっ、あ、いや……僕まだ入って3日目なんで|Uh, um... it is only my third day > ……なにその断り方|...What kind of excuse is that'),
+        O('x 店長に聞いてみますね|Let me ask the manager > 聞かなくていいって|You do not need to ask')],
+      hit: 20,
+    },
     freeClue: P('韻を踏んで返せ|Answer with a rhyme'),
     freeHit: 26,
     // 画面の幅で切れないよう、口ずさむ所は15字以内
