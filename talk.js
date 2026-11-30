@@ -189,6 +189,13 @@ window.HT = (() => {
     mirror: { w: 'p', ...P('手鏡。今日の自分を見てほしい|Hand mirror. Wants to be seen') },
     lipstick: { w: 'p', ...P('新色の口紅。気づいてほしい|New lipstick. Wants you to notice') },
     brooch: { w: 'p', ...P('新品のブローチ。気づいてほしい|New brooch. Wants you to notice') },
+    // Dayun 専用（only の客にしか出ない）。口ずさむ一行と同じ物を指す
+    nodoame: { w: 'q', only: 'x_dayun', ...P('のど飴の缶。喉を使いすぎた|Throat lozenges. Voice worn out') },
+    lyrics: { w: 'l', only: 'x_dayun', ...P('書きかけの歌詞ノート。話したいことがある|Half-written lyrics. Has things to say') },
+    sticker: { w: 'j', only: 'x_dayun', ...P('変顔のステッカー。笑いたい夜|Goofy-face stickers. Wants to laugh') },
+    nails: { w: 'p', only: 'x_dayun', ...P('つけたばかりのネイル。気づいてほしい|Fresh nail tips. Wants you to notice') },
+    headphones: { w: 's', only: 'x_dayun', ...P('首にかけたヘッドホン。静かにしたい|Headphones round her neck. Wants quiet') },
+    cheki: { w: 'jp', only: 'x_dayun', ...P('チェキ。変顔と決め顔。笑いか、注目か|Instant photos, goofy and posed. Laughs, or attention') },
   }
   // 卓に置くが本音とは別の物（財布と、変な客の目印）
   const EXTRA = {
@@ -249,7 +256,7 @@ window.HT = (() => {
       lines: LN({ buy: ['べ、別にあなたのために開けるんじゃないから|N-not opening this for you'], last: 'きょ、今日はここまで！|Th-that is it for today!', over: '財布の中まで見ないでよ|Stop looking in my purse', early: '出た、例のシャンパン。動画で見た|There it is. Saw it in the video', early2: 'ちょろくないって言ったでしょ|I told you I am not easy', silent: ['ちょっと、なんか言いなさいよ|Hey, say something', '無視？いい度胸じゃない|Ignoring me? Bold', '……で？|...And?'], bored: 'それ、さっきも聞いたんだけど|You said that already', good: 'また来てあげる。君に会いにじゃないから|I will come again. Not for you', ok: 'ま、話のネタにはなったわ|Well, it was something to post', bad: 'バズる理由、分からなかった|Still do not get the hype' }) },
     // Dayun（実在のラッパー・本人から出演の申し出と写真の使用許可あり 2026-12-01）: ライブ終わりに一杯だけ飲みに来る。
     // バズ目当て・お金を絞られる姫には描かない。推理の芯: しぐさの代わりに、口ずさむ韻の一行に本音が出る（RAP.deny）
-    { k: 'x_dayun', gag: 'rap', name: P('Dayun|Dayun'), hon: P('姫|'), wants: ['l', 'j', 'p', 'q', 's'], wallets: ['mid', 'rich'], avoidItems: ['papers', 'brooch'],
+    { k: 'x_dayun', gag: 'rap', name: P('Dayun|Dayun'), hon: P('姫|'), wants: ['l', 'j', 'p', 'q', 's'], wallets: ['mid', 'rich'], itemPool: ['lyrics', 'phone', 'medicine', 'sticker', 'cheki', 'nails', 'nodoame', 'headphones'],  // 卓の物は本人の話につながる物だけ
       // 共通の話題（上司・結婚・同窓会）は本人に合わないので、ライブ・制作・遠征・私生活・SNS の専用の話題にする
       topics: [
         [S('今日の客、最前ずっと跳んでた|The front row jumped all night',
@@ -362,12 +369,13 @@ window.HT = (() => {
     freeClue: P('韻を踏んで返せ|Answer with a rhyme'),
     freeHit: 26,
     // 画面の幅で切れないよう、口ずさむ所は15字以内
+    // 卓の持ち物と同じ物を口ずさむ（物と一行の両方が同じ本音を指す）
     deny: {
-      l: [P('（口ずさむ）言いたい事山ほど、溜まってる|(Humming) So much to say, all piled up'), P('（口ずさむ）今日のMC、話し足りない|(Humming) Tonight\'s MC, did not say enough')],
-      j: [P('（口ずさむ）最近ずっと、真顔のビート|(Humming) Straight-faced beats lately'), P('（口ずさむ）シリアスな曲、作りすぎた|(Humming) Made too many serious songs')],
-      p: [P('（口ずさむ）色抜いた髪、まだ誰も触れない|(Humming) Bleached hair, nobody mentioned it'), P('（口ずさむ）新しいネイル、まだ誰も見てない|(Humming) New nails, nobody noticed')],
-      q: [P('（口ずさむ）連日ライブで、喉が限界|(Humming) Show after show, voice at its limit'), P('（口ずさむ）朝まで制作、寝てない|(Humming) Studio till dawn, no sleep')],
-      s: [P('（口ずさむ）今夜は耳が、まだ鳴ってる|(Humming) My ears are still ringing'), P('（口ずさむ）ステージの後は、音を消したい|(Humming) After the stage, I mute the world')],
+      l: [P('（口ずさむ）書きかけの歌詞、誰に話そう|(Humming) Half-written lyrics, who do I tell'), P('（口ずさむ）今日のMC、話し足りない|(Humming) Tonight\'s MC, did not say enough')],
+      j: [P('（口ずさむ）変顔シール、誰か笑って|(Humming) Goofy stickers, somebody laugh'), P('（口ずさむ）最近ずっと、真顔のビート|(Humming) Straight-faced beats lately')],
+      p: [P('（口ずさむ）新しいネイル、まだ誰も見てない|(Humming) New nails, nobody noticed'), P('（口ずさむ）色抜いた髪、まだ誰も触れない|(Humming) Bleached hair, nobody mentioned it')],
+      q: [P('（口ずさむ）のど飴、今日もう3個目|(Humming) Third throat drop today'), P('（口ずさむ）朝まで制作、寝てない|(Humming) Studio till dawn, no sleep')],
+      s: [P('（口ずさむ）ヘッドホン、まだ外したくない|(Humming) Not ready to take off my headphones'), P('（口ずさむ）今夜は耳が、まだ鳴ってる|(Humming) My ears are still ringing')],
     },
   }
   // ツンデレの人: 当たり・外れの一言と、本音を裏返しに言う一言（しぐさの代わりに出す）

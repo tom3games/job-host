@@ -2,7 +2,7 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=21'
+import { drawPayslip, totals } from './payslip.js?v=22'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
@@ -24,9 +24,9 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=21'
+const V = '?v=22'
 const IMG = {}
-const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass']
+const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass', 'nodoame', 'lyrics', 'sticker', 'nails', 'headphones', 'cheki']
 // 最初の画面に要る物だけ待つ。コールの絵や事件の人物は準備完了のあと裏で読む
 const FIRST = ['bg', 's_senpai', 'b1']
 const LATER = ['s_boss', 'crew', 's_naikin', 'b2', 'b3', 'tower', 'e_ex', 'e_pizza', 'x_mom', 'x_oji', 'i_purse', ...ITEMS.map(n => 'i_' + n)]
@@ -53,8 +53,9 @@ const lineOf = (t, k) => (t.g.lines && t.g.lines[k]) || D.LINE[k]
 const hasW = (o, w) => o.w.includes(w)
 
 // ---------- 1回のくじ。同じ種なら同じ客・同じ本音・同じ持ち物・同じ話題順・同じ事件
-function pickItems(want, r, avoid = []) {
-  const pool = Object.keys(T.ITEMS).filter(k => hasW(T.ITEMS[k], want) && !avoid.includes(k))
+// g.itemPool がある客はその物だけ、無い客は専用の物（only）を除いた共通の物から
+function pickItems(want, r, avoid = [], g = {}) {
+  const pool = Object.keys(T.ITEMS).filter(k => hasW(T.ITEMS[k], want) && !avoid.includes(k) && (g.itemPool ? g.itemPool.includes(k) : !T.ITEMS[k].only))
   const a = []; while (a.length < 2 && pool.length) a.push(pool.splice((r() * pool.length) | 0, 1)[0])
   return a
 }
@@ -65,7 +66,7 @@ function buildPlay(seed, guestKey, opts = {}) {
   else r()
   const wallet = pick(g.wallets), w = D.WALLET[wallet]
   const want = opts.want || pick(g.wants)
-  const items = pickItems(want, r, g.avoidItems)
+  const items = pickItems(want, r, [], g)
   const want2 = g.turn ? pick(g.wants.filter(x => x !== want)) : null
   // 事件: 2〜3回。くじで種類と順番。たまにレア
   const okEv = k => !(D.EVENTS[k].noGuest || []).includes(g.k)
@@ -189,7 +190,7 @@ function advance() {
   t.readyRun = bottleReady(t) && !t.offered ? (t.readyRun || 0) + 1 : 0; t.offered = false
   if (leaving(t) || t.kind === 'close') return leave()
   // 途中で本音が変わる客。持ち物が入れ替わり、しぐさの行で合図
-  if (t.switchAt != null && !t.switched && t.ex >= t.switchAt) { t.switched = true; t.want = t.want2; t.items = pickItems(t.want, t.r, t.items.concat(t.g.avoidItems || [])); t.itemsAt = G.t; t.switchNow = true; G.log.push(`${t.g.k}:switch:${t.want}`) }
+  if (t.switchAt != null && !t.switched && t.ex >= t.switchAt) { t.switched = true; t.want = t.want2; t.items = pickItems(t.want, t.r, t.items, t.g); t.itemsAt = G.t; t.switchNow = true; G.log.push(`${t.g.k}:switch:${t.want}`) }
   const e = t.evQ.find(e => !e.done && t.ex >= e.at)
   if (e && t.ex < NUM.MAXEX - 1) { e.done = true; return startEvent(e) }
   next()
