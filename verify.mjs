@@ -149,8 +149,8 @@ await t('[推理] 卓の持ち物2つを重ねると本音が1つに絞れ、し
   await fresh(5, 'g4'); const s = await toTurnNoEv(p); expect(s.gestW && s.gestW.includes(s._want), JSON.stringify(s.gestW)); return { plays: r.n }
 })
 await t('[推理] 本音は毎回くじ。同じ客でも回によって違う本音になる', async () => {
-  const r = await p.evaluate(() => { const o = {}; for (const g of HC.T.GUESTS) { const s = new Set(); for (let i = 1; i <= 40; i++) s.add(HC.buildPlay(i, g.k).want); o[g.k] = s.size } return o })
-  expect(Object.values(r).every(n => n === 3), JSON.stringify(r)); return r
+  const r = await p.evaluate(() => { const o = {}; for (const g of HC.T.GUESTS) { const s = new Set(); for (let i = 1; i <= 40; i++) s.add(HC.buildPlay(i, g.k).want); o[g.k] = s.size === g.wants.length ? s.size : 'NG' + s.size } return o })
+  expect(Object.values(r).every(n => typeof n === 'number' && n >= 3), JSON.stringify(r)); return r
 })
 await t('[推理] 口調では当たりが分からない（一番丁寧そうな札が当たりの割合が半分未満）', async () => {
   const r = await p.evaluate(() => { const polite = t => (t.match(/です|ます|ください|ましょう|ませ/g) || []).length * 100 + t.length; let hit = 0, n = 0

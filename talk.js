@@ -237,12 +237,34 @@ window.HT = (() => {
       lines: LN({ idOK: '26です。若く見えた？|I am 26. I look young?', idNG: '姉の服で来ました……|These are my sister\'s clothes...', good: 'また来ます！|I will come again!', ok: 'じゃあ、また|See you', bad: 'か、帰ります|I-I am going' }) },
     { k: 'x_mom', gag: 'mom', name: P('店長の母|Manager\'s Mom'), hon: P('お母様| ma\'am'), wants: ['p', 'l', 'q'], wallets: ['rich'],
       lines: LN({ buy: ['息子につけといて|Put it on my son\'s tab'], last: 'これ以上は息子が泣くわ|Any more and my son cries', good: 'あの子にご飯食べさせて|Make sure he eats', ok: 'じゃあね|Bye now', bad: 'あの子に言っとくわ|I will tell my son' }) },
+    // ツンデレの人（2026-11-30 ホストが24時間で260万回見られた時に足した）: バズを見て来たのに「ちょろくない」と言い張る。
+    // 推理の芯: しぐさの代わりに「口で否定した物」が本音（TSUN.deny）。当たると「……ちょっと待って、今のずるい」（本人が選んだ一言）
+    { k: 'x_tsun', gag: 'tsun', name: P('ツン子|Tsunko'), hon: P('姫|'), wants: ['l', 'j', 'p', 'q', 's'], wallets: ['mid', 'rich'],
+      hello: S('なになに、バズってるからここ来たの？私はそんなにちょろく無いわよ|What, you think I came because you went viral? I am not that easy',
+        'l じゃあ、本当は何しに来たんです？|Then why did you really come? > ……ちょっと話したかっただけ|...I just wanted to talk',
+        'j ちょろくないの、顔で分かります。強そう|I can tell. You look tough > なにそれ。……ふふっ|What is that... heh',
+        'p その髪型、バズってる人より目立ってます|Your hair outshines anything viral > ……と、当然でしょ|...O-of course it does',
+        'q 並びました？まずは座って休んでください|Long line? Sit and rest first > ……並んだわよ。30分|...I did. Thirty minutes',
+        's （何も言わずにメニューを渡す）|(Hand her the menu, say nothing) > ……分かってるじゃない|...You get it'),
+      lines: LN({ buy: ['べ、別にあなたのために開けるんじゃないから|N-not opening this for you'], last: 'きょ、今日はここまで！|Th-that is it for today!', over: '財布の中まで見ないでよ|Stop looking in my purse', early: '出た、例のシャンパン。動画で見た|There it is. Saw it in the video', early2: 'ちょろくないって言ったでしょ|I told you I am not easy', silent: ['ちょっと、なんか言いなさいよ|Hey, say something', '無視？いい度胸じゃない|Ignoring me? Bold', '……で？|...And?'], bored: 'それ、さっきも聞いたんだけど|You said that already', good: 'また来てあげる。君に会いにじゃないから|I will come again. Not for you', ok: 'ま、話のネタにはなったわ|Well, it was something to post', bad: 'バズる理由、分からなかった|Still do not get the hype' }) },
   ]
+  // ツンデレの人: 当たり・外れの一言と、本音を裏返しに言う一言（しぐさの代わりに出す）
+  const TSUN = {
+    hit: [P('……ちょっと待って、今のずるい|...Wait. That was unfair'), P('……今のはノーカンだから|...That one does not count'), P('……ちょっと待って、今のずるい|...Wait. That was unfair'), P('ふ、ふーん。まあまあじゃない|Hmph. Not bad, I guess')],
+    miss: [P('え、その程度でバズってんの？|That is it? And you went viral?'), P('はいハズレ。みんなそれ言うのよね|Wrong. Everyone says that'), P('期待して来たのに|And I had hopes'), P('やっぱり、ちょろいのはそっちね|So you are the easy one')],
+    deny: {
+      l: [P('別に、話を聞いてほしくて来たんじゃないし|Not like I came to be heard'), P('愚痴とか、言う気ないから|I am not here to vent')],
+      j: [P('笑わせようとか、しなくていいから|Do not even try to make me laugh'), P('私、そう簡単に笑わないわよ|I do not laugh easily')],
+      p: [P('褒めても無駄よ。聞き飽きてるから|Compliments are wasted on me'), P('このネイル、別に見なくていいから|You do not need to look at my nails')],
+      q: [P('気遣いとか要らないから。寒くないし|No need to fuss. I am not cold'), P('別に疲れてないし。並んだけど|Not tired. Even after the line')],
+      s: [P('静かにしてとか、言ってないけど？|Did I ask for quiet? I did not'), P('しゃべり続けてもいいのよ。別に|Keep talking if you want. Whatever')],
+    },
+  }
   const ID_OPT = O('i 念のため、身分証いいですか|Mind if I check your ID? > え、あ、はい|Oh, um, sure')
   // ほうさんの「ほう」。言い方だけ変わる
   const HOH = { line: [P('ほう。|Hoh.'), P('ほう……|Hoh...'), P('ほう？|Hoh?'), P('ほほう。|Hoh-hoh.')], hit: P('ほう！！|HOH!!'), cold: P('ほう……。|Hoh...'), tr: P('通訳|Staff') }
 
   // 誰が来るかのくじの重み。店長の母はたまに
-  const WEIGHT = { g1: 1, g2: 1, g3: 1, g4: 1, g5: 1, g6: 1, x_tax: 0.55, x_oba: 0.55, x_oji: 0.55, x_young: 0.55, x_mom: 0.3 }
-  return { WANTS, WANT_NAME, HELLO, TOPICS, CLOSE, COLD, ITEMS, EXTRA, GEST, SWITCH, GUESTS, ID_OPT, HOH, WEIGHT }
+  const WEIGHT = { g1: 1, g2: 1, g3: 1, g4: 1, g5: 1, g6: 1, x_tax: 0.55, x_oba: 0.55, x_oji: 0.55, x_young: 0.55, x_mom: 0.3, x_tsun: 0.8 }
+  return { WANTS, WANT_NAME, HELLO, TOPICS, CLOSE, COLD, ITEMS, EXTRA, GEST, SWITCH, GUESTS, ID_OPT, HOH, TSUN, WEIGHT }
 })()

@@ -2,7 +2,7 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=8'
+import { drawPayslip, totals } from './payslip.js?v=15'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
@@ -24,14 +24,14 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=8'
+const V = '?v=15'
 const IMG = {}
 const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass']
 // 最初の画面に要る物だけ待つ。コールの絵や事件の人物は準備完了のあと裏で読む
 const FIRST = ['bg', 's_senpai', 'b1']
 const LATER = ['s_boss', 'crew', 's_naikin', 'b2', 'b3', 'tower', 'e_ex', 'e_pizza', 'x_mom', 'x_oji', 'i_purse', ...ITEMS.map(n => 'i_' + n)]
 const loadImg = n => new Promise(res => { if (IMG[n]) return res(); const im = new Image(); im.onload = () => { IMG[n] = im; res() }; im.onerror = () => { console.error('img ' + n); res() }; im.src = 'img/' + n + '.webp' + V })
-const HAS = new Set(['g1', 'g2', 'g3', 'g4', 'g5', 'g6'].flatMap(k => [k, k + '_h', k + '_c']).concat(['x_tax', 'x_tax_c', 'x_oba', 'x_oba_h', 'x_oba_c', 'x_mom', 'x_mom_h', 'x_oji', 'x_oji_h', 'x_young', 'x_young_h']))
+const HAS = new Set(['g1', 'g2', 'g3', 'g4', 'g5', 'g6'].flatMap(k => [k, k + '_h', k + '_c']).concat(['x_tax', 'x_tax_c', 'x_oba', 'x_oba_h', 'x_oba_c', 'x_mom', 'x_mom_h', 'x_oji', 'x_oji_h', 'x_young', 'x_young_h', 'x_tsun', 'x_tsun_h', 'x_tsun_c']))
 const faces = g => [g.k, g.k + '_h', g.k + '_c'].filter(n => HAS.has(n))
 
 // ---------- 場面の座標（背景 1536x1024、人物は 640x960 に縮めてあるが 896x1344 のつもりで置く）
@@ -73,7 +73,7 @@ function buildPlay(seed, guestKey, opts = {}) {
   const t = {
     g, gag: g.gag || null, want, want0: want, want2, switchAt: g.turn ? 5 : null, switched: false, items, extra: g.extra || null,
     wallet, walletYen: w.yen, walletItem: w.i && !g.extra ? w.i : null,
-    hello: pick(T.HELLO), close: pick(T.CLOSE), topics: shuffle(T.TOPICS), minor: g.gag === 'young' ? r() < 0.5 : false, r, evQ, gest0: (r() * 14) | 0,
+    hello: g.hello || pick(T.HELLO), close: pick(T.CLOSE), topics: shuffle(T.TOPICS), minor: g.gag === 'young' ? r() < 0.5 : false, r, evQ, gest0: (r() * 14) | 0,
     mood: NUM.START, spent: 0, tier: 0, strikes: 0, sil: 0, ex: 0, hits: 0, misses: 0, checked: false, happy: false,
     state: 'wait', node: null, kind: null, choices: null, ti: null, si: 0, said: false, curGest: null, away: false,
   }
@@ -138,6 +138,7 @@ function present(node, kind, again) {
     if (t.switchNow) { t.switchNow = false; setClue(tx(T.SWITCH), 'tip') }
     else if (kind === 'hello' && store.get('jh_tut_i') !== '1') { store.set('jh_tut_i', '1'); setClue(L().tut.items, 'tip') }
     else if (store.get('jh_tut') !== '1' && bottleReady(t)) { store.set('jh_tut', '1'); setClue(L().tut.bottle, 'tip') }
+    else if (t.gag === 'tsun') { const d = T.TSUN.deny[t.want]; setClue(tx(d[(t.gest0 + t.ex) % d.length])) }
     else setClue(tx(t.curGest))
   }
   updateHud()
@@ -155,8 +156,10 @@ function choose(i) {
   const hit = c.st === t.want
   setMood(t, hit ? NUM.HIT : NUM.MISS); t.sil = 0; hit ? t.hits++ : t.misses++
   G.log.push(`${t.g.k}:${t.kind}:${c.st}:${hit ? 'H' : 'M'}`)
-  const cold = T.COLD[t.want]
-  react(t, hit ? c.r : cold[(t.misses + t.ex) % cold.length], hit ? 'h' : 'c', advance)
+  const cold = t.gag === 'tsun' ? T.TSUN.miss : T.COLD[t.want]
+  if (hit && t.gag === 'tsun' && t.kind !== 'hello') t.tsunHit = (t.tsunHit || 0) + 1
+  const good = t.gag === 'tsun' && t.kind !== 'hello' ? T.TSUN.hit[((t.tsunHit || 1) - 1) % T.TSUN.hit.length] : c.r
+  react(t, hit ? good : cold[(t.misses + t.ex) % cold.length], hit ? 'h' : 'c', advance)
   return true
 }
 function react(t, line, face, then) {
