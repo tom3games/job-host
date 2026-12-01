@@ -2,7 +2,7 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=28'
+import { drawPayslip, totals } from './payslip.js?v=29'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
@@ -24,7 +24,7 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=28'
+const V = '?v=29'
 const IMG = {}
 const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass', 'nodoame', 'lyrics', 'sticker', 'nails', 'headphones', 'cheki', 'kairo', 'megusuri']
 // 最初の画面に要る物だけ待つ。コールの絵や事件の人物は準備完了のあと裏で読む
@@ -577,6 +577,22 @@ function drawGlass(x, X, Y, H, mood, foam) {
 }
 function drawItem(x, n, X, Y, H, a = 1) { const im = IMG['i_' + n]; if (!im) return; const r = Math.min(H / im.height, H * 1.3 / im.width), w = im.width * r, h = im.height * r; x.globalAlpha *= a; x.fillStyle = 'rgba(0,0,0,.42)'; x.beginPath(); x.ellipse(X, Y + 2, w * .55, 9, 0, 0, 7); x.fill(); x.drawImage(im, X - w / 2, Y - h, w, h); x.globalAlpha /= a }
 function drawPerson(x, im, X, dy, k = 1) { if (!im) return; const w = IW * CS * k, h = IH * CS * k; x.drawImage(im, X - w / 2, CY + 26 - 1136 * CS * k + dy, w, h) }
+// スタート画面の人物: .sign の下端から .tBottom の上端までに、頭から胸までを収める。下の端は透明へ消す（卓から浮いて見えないように）
+let TPC = null, TPK = ''
+function drawTitlePerson(x, im, s, oy) {
+  const sg = $('#vTitle .sign'), tb = $('#vTitle .tBottom'); if (!sg || !tb) return
+  const top = (sg.getBoundingClientRect().bottom - oy) / s, bot = (tb.getBoundingClientRect().top - oy) / s, R = Math.max(160, bot - top)
+  const h = Math.min(IH * CS * 1.25, Math.max(IH * CS * 0.5, R / 0.42)), w = h * IW / IH, y = top - 0.08 * h, X = 768 - w / 2
+  const f1 = Math.min(h, bot - y + 0.02 * h), f0 = Math.max(0, f1 - 0.16 * h), k = Math.min(2, s * (window.devicePixelRatio || 1))
+  const key = [im.src, w | 0, h | 0, f0 | 0, f1 | 0, k.toFixed(2)].join()
+  if (key !== TPK) {
+    TPK = key; TPC = TPC || document.createElement('canvas'); TPC.width = Math.ceil(w * k); TPC.height = Math.ceil(h * k)
+    const g = TPC.getContext('2d'); g.clearRect(0, 0, TPC.width, TPC.height); g.drawImage(im, 0, 0, TPC.width, TPC.height)
+    g.globalCompositeOperation = 'destination-in'; const gr = g.createLinearGradient(0, f0 * k, 0, f1 * k); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)')
+    g.fillStyle = gr; g.fillRect(0, 0, TPC.width, TPC.height); g.globalCompositeOperation = 'source-over'
+  }
+  x.drawImage(TPC, X, y, w, h)
+}
 function drawScene(x, s, ox, oy, o = {}) {
   x.save(); x.translate(ox, oy); x.scale(s, s)
   const bg = IMG.bg; if (bg) x.drawImage(bg, 0, 0, SW, SH)
@@ -590,6 +606,8 @@ function drawScene(x, s, ox, oy, o = {}) {
     if (t.shake != null && G.t - t.shake < .5) { const k = 1 - (G.t - t.shake) / .5; dx = Math.sin(G.t * 70) * 10 * k }
     personImg = IMG[faceOf(t, o.forceFace)] || IMG[t.g.k]
   }
+  // 2026-12-01 本人「スタート画面作り直して」: スタート画面の人物は、題名の下からボタンの上までの空きに胸から上で収め、下をふわっと消す（背の低い iPhone で広告の場所を空けるとボタンが顔に重なったため）
+  if (personImg && !$('#vTitle').hidden) { drawTitlePerson(x, personImg, s, oy); personImg = null }
   if (personImg && a > 0.002) { x.globalAlpha = a; G.leanK = G.leanK == null ? 1 : G.leanK; const lk = !t || !$('#vTitle').hidden ? 1 : 0.93 + 0.13 * t.mood / 100; G.leanK += (lk - G.leanK) * 0.08; const w = IW * CS * G.leanK, h = IH * CS * G.leanK; x.drawImage(personImg, 768 - w / 2 + dx, CY + 26 - 1136 * CS * G.leanK + dy, w, h); x.globalAlpha = 1 }
   // 事件の人物: 横から割り込む（誕生日コールは隣の卓の店員たち）
   const vis = G.evVis
@@ -604,7 +622,7 @@ function drawScene(x, s, ox, oy, o = {}) {
   // テーブルを人物の手前に描き直す
   // 卓の天板（元画像の 784 行目から下）を人物の前に。元画像は 1672x941 なので、切り出しの高さは画像の中に収める
   // （v2 までは高さ240行を頼んで画像の外にはみ出し、描かれる幅が縮んで下の帯に人物が透けていた）
-  if (bg) { const y0 = Math.min(CY, bg.height - 1); x.drawImage(bg, 0, y0, Math.min(SW, bg.width), bg.height - y0, 0, CY, SW, SH - CY) }
+  if (bg && $('#vTitle').hidden) { const y0 = Math.min(CY, bg.height - 1); x.drawImage(bg, 0, y0, Math.min(SW, bg.width), bg.height - y0, 0, CY, SW, SH - CY) }
   if (t && t.state !== 'wait' && $('#vTitle').hidden && a + (t.away ? 1 : 0) > .02) {
     x.globalAlpha = Math.max(a, t.away ? 1 : 0)
     const ia = t.itemsAt != null ? ease((G.t - t.itemsAt) / .5) : 1
