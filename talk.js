@@ -398,6 +398,6 @@ window.HT = (() => {
   const HOH = { line: [P('ほう。|Hoh.'), P('ほう……|Hoh...'), P('ほう？|Hoh?'), P('ほほう。|Hoh-hoh.')], hit: P('ほう！！|HOH!!'), cold: P('ほう……。|Hoh...'), tr: P('通訳|Staff') }
 
   // 誰が来るかのくじの重み。店長の母はたまに
-  const WEIGHT = { g1: 1, g2: 1, g3: 1, g4: 1, g5: 1, g6: 1, x_tax: 0.55, x_oba: 0.55, x_oji: 0.55, x_young: 0.55, x_mom: 0.3, x_tsun: 0.8, x_dayun: 0 }  // Dayun は本人の OK が出るまで 0（?guest=x_dayun でだけ来る）。OK が出たら 0.7
+  const WEIGHT = { g1: 1, g2: 1, g3: 1, g4: 1, g5: 1, g6: 1, x_tax: 0.55, x_oba: 0.55, x_oji: 0.55, x_young: 0.55, x_mom: 0.3, x_tsun: 0.8, x_dayun: 0.7 }  // Dayun: 2026-12-01 本人の OK が出たので普段のくじに入れた
   return { WANTS, WANT_NAME, HELLO, TOPICS, CLOSE, COLD, ITEMS, EXTRA, GEST, SWITCH, GUESTS, ID_OPT, HOH, TSUN, RAP, WEIGHT }
 })()
