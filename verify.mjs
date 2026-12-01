@@ -390,7 +390,7 @@ await t('韓国語: ?lang=ko と韓国語の端末は韓国語で開く・言語
   const seq = []; for (const l of ['ja', 'en', 'ko']) { await b.click('#bLang'); const open = await b.evaluate(() => !document.querySelector('#langMenu').hidden); await b.click(`#langMenu [data-l="${l}"]`); seq.push(await b.evaluate(() => document.documentElement.lang) + (open ? '' : '-menu-not-open')) }
   await b.click('#bLang'); await b.click('#bStart'); const closed = await b.evaluate(() => [document.querySelector('#langMenu').hidden, !document.querySelector('#vTitle').hidden]); if (!closed[0] || !closed[1]) seq.push('outside-tap:' + closed)
   await c2.close()
-  expect(k1[0] === 'ko' && /[가-힣]/.test(k1[1]) && k1[2] === 'KO' && k2 === 'ko' && seq.join() === 'ja,en,ko', JSON.stringify({ k1, k2, seq })); return { k1, seq }
+  expect(k1[0] === 'ko' && /[가-힣]/.test(k1[1]) && k1[2].endsWith('한국') && k2 === 'ko' && seq.join() === 'ja,en,ko', JSON.stringify({ k1, k2, seq })); return { k1, seq }
 })
 await browser.close()
 // ---- WebKit（iPhone 相当）
