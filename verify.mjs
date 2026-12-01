@@ -382,14 +382,15 @@ await p.close()
 for (const [w, h, name] of SIZES) { const q = await open(browser, { viewport: { width: w, height: h } }); await walk(q, 'Chromium', name, name === 'small' ? 'v-small' : null); await q.close() }
 const qe = await open(browser, { viewport: { width: 360, height: 640 } }); await qe.evaluate(() => HC.setLang('en')); await walk(qe, 'English', 'small', 'v-en'); await qe.close()
 const qk = await open(browser, { viewport: { width: 360, height: 640 } }); await qk.evaluate(() => HC.setLang('ko')); await walk(qk, 'Korean', 'small', 'v-ko'); await qk.close()
-await t('韓国語: ?lang=ko と韓国語の端末は韓国語で開く・ボタンで JA→EN→한 と回る', async () => {
+await t('韓国語: ?lang=ko と韓国語の端末は韓国語で開く・言語ボタンで3つから選べる・外を押すと閉じる', async () => {
   const c1 = await browser.newContext({ locale: 'ko-KR' }); await muteContext(c1); const a = await c1.newPage(); await a.goto(URL0); await a.waitForFunction(() => window.__hcReady)
   const k1 = await a.evaluate(() => [document.documentElement.lang, document.querySelector('#bStart').textContent, document.querySelector('#bLang').textContent]); await c1.close()
   const c2 = await browser.newContext({ locale: 'ja-JP' }); await muteContext(c2); const b = await c2.newPage(); await b.goto(URL0 + '?lang=ko'); await b.waitForFunction(() => window.__hcReady)
   const k2 = await b.evaluate(() => document.documentElement.lang)
-  const seq = []; for (let i = 0; i < 3; i++) { await b.click('#bLang'); seq.push(await b.evaluate(() => document.documentElement.lang)) }
+  const seq = []; for (const l of ['ja', 'en', 'ko']) { await b.click('#bLang'); const open = await b.evaluate(() => !document.querySelector('#langMenu').hidden); await b.click(`#langMenu [data-l="${l}"]`); seq.push(await b.evaluate(() => document.documentElement.lang) + (open ? '' : '-menu-not-open')) }
+  await b.click('#bLang'); await b.click('#bStart'); const closed = await b.evaluate(() => [document.querySelector('#langMenu').hidden, !document.querySelector('#vTitle').hidden]); if (!closed[0] || !closed[1]) seq.push('outside-tap:' + closed)
   await c2.close()
-  expect(k1[0] === 'ko' && /[가-힣]/.test(k1[1]) && k1[2] === 'JA' && k2 === 'ko' && seq.join() === 'ja,en,ko', JSON.stringify({ k1, k2, seq })); return { k1, seq }
+  expect(k1[0] === 'ko' && /[가-힣]/.test(k1[1]) && k1[2] === 'KO' && k2 === 'ko' && seq.join() === 'ja,en,ko', JSON.stringify({ k1, k2, seq })); return { k1, seq }
 })
 await browser.close()
 // ---- WebKit（iPhone 相当）

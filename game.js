@@ -2,13 +2,13 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=32'
+import { drawPayslip, totals } from './payslip.js?v=33'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
 const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } }
 // 言語: ?lang=ko などで固定して開ける（韓国語のリンクを人に渡す用）。無ければ保存値、無ければ端末の言語
-const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한' }
+const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: 'KO' }
 const qLang = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2)
 let lang = LANGS.includes(qLang) ? qLang : (LANGS.includes(store.get('jh_lang')) ? store.get('jh_lang') : (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')(navigator.language || 'ja'))
 const L = () => D.UI[lang]
@@ -29,7 +29,7 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=32'
+const V = '?v=33'
 const IMG = {}
 const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass', 'nodoame', 'lyrics', 'sticker', 'nails', 'headphones', 'cheki', 'kairo', 'megusuri']
 // 最初の画面に要る物だけ待つ。コールの絵や事件の人物は準備完了のあと裏で読む
@@ -511,7 +511,7 @@ function applyLang() {
   if (lang === 'ko' && document.fonts && document.fonts.load) ['900 30px "Gothic A1"', '800 16px "Nanum Myeongjo"'].forEach(f => document.fonts.load(f, '가').then(() => { if (G.mode === 'end' && G.result) drawSlip(G.result.stampK) }).catch(() => {}))
   $('#tSeries').textContent = u.series; $('#tTitle').innerHTML = ({ ja: '一晩だけ<em>ホスト</em>', en: 'HOST<em>FOR A NIGHT</em>', ko: '하룻밤만<em>호스트</em>' })[lang]
   $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').setAttribute('aria-label', u.howto); $('#howBtn').textContent = u.close; $('#loadT').textContent = u.load
-  $('#bLang').textContent = LANG_LABEL[LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]]; $('#tBottle').textContent = u.bottle
+  $('#bLang').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>' + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang))); $('#tBottle').textContent = u.bottle
   $('#bSayNext').textContent = u.next; $('#bSaySkip').textContent = u.skip; $('#bTitle').setAttribute('aria-label', u.toTitle); $('#bPost').innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/></svg>'; $('#bPost').setAttribute('aria-label', u.post); $('#bAgain').textContent = u.again;
   buildHow(); updateHud()
   if (G.mode === 'intro') { $('#sayNm').textContent = u.boss; sayLine() }
@@ -697,7 +697,12 @@ function bind() {
   const on = (id, fn) => $(id).addEventListener('click', e => { Snd.init(); fn(e) })
   on('#bStart', () => { Sfx('tap'); startNight() })
   on('#bHow', () => { $('#how').hidden = false }); on('#howBtn', () => { $('#how').hidden = true })
-  on('#bLang', () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set('jh_lang', lang); applyLang() })
+  // 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じる
+  const langMenu = open => { $('#langMenu').hidden = !open; $('#bLang').setAttribute('aria-expanded', String(open)) }
+  on('#bLang', e => { e.stopPropagation(); langMenu($('#langMenu').hidden) })
+  document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); lang = b.dataset.l; store.set('jh_lang', lang); langMenu(false); applyLang() }))
+  // 外を押して閉じる時は、その1回を下のボタン（札・スタート）に通さない
+  document.addEventListener('click', e => { if ($('#langMenu').hidden || e.target.closest('#langMenu,#bLang')) return; langMenu(false); e.preventDefault(); e.stopPropagation() }, true)
   on('#bMute', () => { Snd.setMute(!Snd.muted); muteIcon() })
   on('#bSayNext', introNext); on('#bSaySkip', introEnd)
   on('#bBottle', openMenu); on('#mBack', () => closeMenu())
