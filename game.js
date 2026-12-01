@@ -2,7 +2,7 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=30'
+import { drawPayslip, totals } from './payslip.js?v=31'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
@@ -24,7 +24,7 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=30'
+const V = '?v=31'
 const IMG = {}
 const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass', 'nodoame', 'lyrics', 'sticker', 'nails', 'headphones', 'cheki', 'kairo', 'megusuri']
 // 最初の画面に要る物だけ待つ。コールの絵や事件の人物は準備完了のあと裏で読む
@@ -585,7 +585,8 @@ function drawTitlePerson(x, im, s, oy) {
   // 題名の下半分までは人物の頭に重ねてよい（ポスターの作り）。背の低い画面で人物が小さくなりすぎないように
   const top = (sr.top + (sr.bottom - sr.top) * 0.5 - oy) / s, bot = (tb.getBoundingClientRect().top - oy) / s, R = Math.max(160, bot - top)
   const h = Math.min(IH * CS * 1.25, Math.max(IH * CS * 0.5, R / 0.42)), w = h * IW / IH, y = top - 0.08 * h, X = 768 - w / 2
-  const f1 = Math.min(h, bot - y + 0.02 * h), f0 = Math.max(0, f1 - 0.16 * h), k = Math.min(2, s * (window.devicePixelRatio || 1))
+  // 消え始めは一言とボタンの上端から（その上は不透明）。消える所はボタンの裏に隠れる。背の低い画面で顔まで透けた（2026-12-01 本人「透けてない？」）
+  const f0 = Math.min(h, bot - y), f1 = Math.min(h, f0 + 0.12 * h), k = Math.min(2, s * (window.devicePixelRatio || 1))
   const key = [im.src, w | 0, h | 0, f0 | 0, f1 | 0, k.toFixed(2)].join()
   if (key !== TPK) {
     TPK = key; TPC = TPC || document.createElement('canvas'); TPC.width = Math.ceil(w * k); TPC.height = Math.ceil(h * k)
