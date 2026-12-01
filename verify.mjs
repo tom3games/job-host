@@ -263,6 +263,15 @@ await t('[持ち物] 客に合わない物は出ない（itemPool・avoidItems�
   const r = await p.evaluate(() => { const bad = []; for (const g of HC.T.GUESTS) for (let s = 1; s <= 80; s++) { const t = HC.buildPlay(s, g.k); for (const k of t.items) { const it = HC.T.ITEMS[k]; const ok = g.itemPool ? g.itemPool.includes(k) : !(g.avoidItems || []).includes(k) && (!it.only || (g.addItems || []).includes(k)); if (!ok) bad.push(g.k + ':' + k) } } return bad })
   expect(!r.length, JSON.stringify(r.slice(0, 5)))
 })
+await t('[Dayun] ライブ帰りと撮影帰りが半々で出て、その回に合わない話は混ざらない', async () => {
+  const r = await p.evaluate(() => { const n = { live: 0, shoot: 0 }, bad = []
+    for (let s = 1; s <= 200; s++) { const t = HC.buildPlay(s, 'x_dayun'); n[t.g.scene]++
+      const text = [t.hello.s.ja, ...t.topics.flat().map(x => x.s.ja + x.o.map(o => o.t.ja + o.r.ja).join('')), t.g.lines.last.ja, t.g.lines.over.ja].join('|')
+      if (t.g.scene === 'live' && /撮影|ジャケ|MV/.test(text)) bad.push('live:' + s)
+      if (t.g.scene === 'shoot' && /ライブ|ステージ|最前|武道館/.test(text)) bad.push('shoot:' + s) }
+    return { n, bad: bad.slice(0, 5) } })
+  expect(r.n.live > 70 && r.n.shoot > 70, JSON.stringify(r.n)); expect(!r.bad.length, JSON.stringify(r.bad)); return r.n
+})
 await t('[Dayun] 勧めどきが2往復続くと「私が彼女で」。色恋に乗ると営業停止・かわすと機嫌が上がって続く・勧めれば出ない', async () => {
   const run = async pick => {
     await fresh(11, 'x_dayun'); let s

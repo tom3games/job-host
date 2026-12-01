@@ -2,7 +2,7 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=26'
+import { drawPayslip, totals } from './payslip.js?v=27'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
@@ -24,7 +24,7 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=26'
+const V = '?v=27'
 const IMG = {}
 const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass', 'nodoame', 'lyrics', 'sticker', 'nails', 'headphones', 'cheki', 'kairo', 'megusuri']
 // 最初の画面に要る物だけ待つ。コールの絵や事件の人物は準備完了のあと裏で読む
@@ -65,6 +65,8 @@ function buildPlay(seed, guestKey, opts = {}) {
   let g = byKey[guestKey]
   if (!g) { const ks = Object.keys(T.WEIGHT), sum = ks.reduce((a, k) => a + T.WEIGHT[k], 0); let x = r() * sum; for (const k of ks) { x -= T.WEIGHT[k]; if (x <= 0) { g = byKey[k]; break } } g = g || byKey.g1 }
   else r()
+  // 回ごとに話の場面が変わる客（Dayun: ライブ帰りか撮影帰りか）。来店の一言・話題・帰り際をその回の物にする
+  if (g.scenes) { const ks = Object.keys(g.scenes), k = opts.scene || ks[(r() * ks.length) | 0], sc = g.scenes[k]; g = { ...g, scene: k, hello: sc.hello, topics: g.topics.concat(sc.topics), lines: { ...g.lines, ...sc.lines } } }
   const wallet = pick(g.wallets), w = D.WALLET[wallet]
   const want = opts.want || pick(g.wants)
   const items = pickItems(want, r, [], g)
