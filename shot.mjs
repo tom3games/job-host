@@ -8,7 +8,9 @@ const srv = spawn(process.execPath, ['server.mjs'], { cwd: ROOT, env: { ...proce
 const b = await chromium.launch(MUTE_LAUNCH), ctx = await b.newContext({ locale: 'ja-JP', viewport: { width: SZ[0], height: SZ[1] }, deviceScaleFactor: 2, hasTouch: true }); await muteContext(ctx)
 const p = await ctx.newPage(); p.on('pageerror', e => console.log('PAGEERROR', e.message)); p.on('console', m => m.type() === 'error' && console.log('ERR', m.text()))
 await p.goto(`http://localhost:${PORT}/`); await p.waitForFunction(() => window.__hcReady); await p.waitForFunction(() => window.__hcAll); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(600)
-const n = SZ.join('x'), shot = name => p.screenshot({ path: `${ROOT}/shots/${n}-${name}.png` })
+// 言語を変えて撮る: SHOT_LANG=ko node shot.mjs（2026-12-02 韓国語版）
+const LG = process.env.SHOT_LANG; if (LG) await p.evaluate(l => { localStorage.setItem('jh_lang', l); HC.setLang(l) }, LG)
+const n = SZ.join('x') + (LG ? '-' + LG : ''), shot = name => p.screenshot({ path: `${ROOT}/shots/${n}-${name}.png` })
 const run = (f = 60) => p.evaluate(f => HC.dbg.step(f), f)
 const toTurn = async () => { for (let i = 0; i < 400; i++) { const st = await p.evaluate(() => { HC.dbg.step(10); return HC.state() }); if (st.mode === 'event' && st.ev.state === 'on') await p.evaluate(() => { const s = HC.state(); HC.choose(s.ev.kind === 'two' ? s.ev.opts.indexOf(HC.evCorrect(HC.G.ev, HC.G.tb)) : 0) }); if (st.phase === 'turn' && st.mode === 'play') return st } }
 const ev = async (k, cue, name, after = 40) => { await toTurn(); await p.evaluate(([k, c]) => HC.forceEvent(k, c), [k, cue]); await run(after); await p.waitForTimeout(80); await shot(name || 'ev-' + k) }

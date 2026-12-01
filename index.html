@@ -11,16 +11,16 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="一晩だけホスト 1日だけ職場体験 #5">
 <meta property="og:description" content="持ち物としぐさで客の本音を読み、泡が消える前に3択で返す。元カレ来店も店長の母も、さばいてシャンパン。色恋とツケは営業停止。">
-<meta property="og:image" content="https://tom3games.com/play/job-host/og.png?v=31">
+<meta property="og:image" content="https://tom3games.com/play/job-host/og.png?v=32">
 <meta property="og:url" content="https://tom3games.com/play/job-host/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="一晩だけホスト 1日だけ職場体験 #5">
 <meta name="twitter:description" content="1人の客にいくら使わせるか。色恋とツケに手を出すと営業停止。">
-<meta name="twitter:image" content="https://tom3games.com/play/job-host/og.png?v=31">
+<meta name="twitter:image" content="https://tom3games.com/play/job-host/og.png?v=32">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b0708'/%3E%3Cpath d='M20 8h24c0 22-5 30-12 30S20 30 20 8zM30 38h4v14h8v4H22v-4h8z' fill='%23d9b45f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@700;900&family=Zen+Maru+Gothic:wght@700;900&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Gothic+A1:wght@700;900&family=Nanum+Myeongjo:wght@700;800&family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@700;900&family=Zen+Maru+Gothic:wght@700;900&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -28,6 +28,9 @@
   --night:#0b0708;--wine:#5a1020;--wine-hi:#8c1f33;--gold:#d9b45f;--gold-hi:#f4dc9a;--gold-dk:#7a5c1e;--paper:#f6efe0;--ink:#1a1214;--dim:#b8a68a;--red:#d8352a;
   --sans:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;--min:'Zen Old Mincho','Hiragino Mincho ProN','Yu Mincho',serif;--sign:'Zen Antique','Zen Old Mincho','Hiragino Mincho ProN',serif;
 }
+/* 韓国語: 日本語のフォントにハングルが無いので、韓国語のフォントを先に（2026-12-02） */
+:root:lang(ko){--sans:'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--min:'Nanum Myeongjo','AppleMyungjo',serif;--sign:'Nanum Myeongjo','AppleMyungjo',serif}
+:lang(ko) body{word-break:keep-all}
 html{background:var(--night);touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%;color:var(--paper);font-family:var(--sans);-webkit-tap-highlight-color:transparent;word-break:auto-phrase;line-break:strict}
 body{overflow:hidden;background:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -175,8 +178,10 @@ button{font-family:inherit;color:inherit;font-size:inherit;border:0;background:n
 /* ---- 結果 ---- */
 #vEnd{display:flex;flex-direction:column;align-items:center;gap:6px;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,calc(calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)) + 4px));background:#0b0708}
 #endHead{display:flex;align-items:baseline;justify-content:center;gap:10px;min-height:36px;margin-right:96px;font-family:'Dela Gothic One',var(--sans);color:var(--gold-hi);white-space:nowrap}
-#endHead small{font-family:var(--sans);font-weight:700;font-size:12px;color:var(--dim)}
-#endHead b{font-weight:400;font-size:clamp(21px,6vw,28px);font-variant-numeric:tabular-nums}
+#endHead small{font-family:var(--sans);font-weight:700;font-size:12px;color:var(--dim);flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* 2026-12-02: 高い会計と長い名前（韓国語など）で、見出しが家のボタン・言語ボタンに重なった。名前の側を縮める */
+#endHead{max-width:calc(100vw - 160px);overflow:hidden}#endHead b{flex:none}
+#endHead b{font-weight:400;font-size:clamp(18px,5.2vw,28px);font-variant-numeric:tabular-nums}
 #slipBox{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 #slip{display:block}
 .endBtns{width:min(420px,100%);display:flex;flex-direction:column;gap:6px;flex:none}
@@ -215,7 +220,7 @@ button{font-family:inherit;color:inherit;font-size:inherit;border:0;background:n
   <div id="hand">
     <div id="clue" hidden></div>
     <div id="cards"></div>
-    <button id="bBottle"><img src="img/b1.webp?v=31" alt=""><span id="tBottle"></span></button>
+    <button id="bBottle"><img src="img/b1.webp?v=32" alt=""><span id="tBottle"></span></button>
   </div>
 </main>
 
@@ -259,12 +264,13 @@ button{font-family:inherit;color:inherit;font-size:inherit;border:0;background:n
   },15000);
 })();
 </script>
-<script src="tm.js?v=31" data-game="job-host"></script>
-<script src="sfx.js?v=31"></script>
-<script src="sound.js?v=31"></script>
-<script src="data.js?v=31"></script>
-<script src="talk.js?v=31"></script>
-<script type="module" src="game.js?v=31"></script>
-<script src="support.js?v=31" data-ja="シャンパン" data-en="champagne"></script>
+<script src="tm.js?v=32" data-game="job-host"></script>
+<script src="sfx.js?v=32"></script>
+<script src="sound.js?v=32"></script>
+<script src="data.js?v=32"></script>
+<script src="talk.js?v=32"></script>
+<script src="ko.js?v=32"></script>
+<script type="module" src="game.js?v=32"></script>
+<script src="support.js?v=32" data-ja="シャンパン" data-en="champagne" data-ko="샴페인"></script>
 </body>
 </html>

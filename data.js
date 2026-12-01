@@ -1,4 +1,4 @@
-// 一晩だけホスト: UI の文言・ボトル・共通の台詞（日英）。客ごとの会話は talk.js、処理は game.js
+// 一晩だけホスト: UI の文言・ボトル・共通の台詞（日英。韓国語は UI.ko と ko.js）。客ごとの会話は talk.js、処理は game.js
 window.HD = (() => {
   const t = (ja, en) => ({ ja, en })
   // 態度。言葉でなく、しぐさで今の気持ちを見せる（しぐさの無い一歩で出す）
@@ -96,7 +96,7 @@ window.HD = (() => {
       raidLove: '恋愛感情につけ込む営業は営業停止の対象。2025年の法改正です', raidTsuke: 'ツケで客を追い込む店だと通報が入りました', raidMinor: '未成年に酒を出しました', raidTax: 'その帳簿、全部書いてました', raidStamp: '営業停止', toSlip: '給料明細へ',
       minorSent: '内勤が家まで送ります', nomiFee: '指名料', spent: n => `${n}の会計`, bottlesHud: n => `ボトル ${n}本`, again: 'もう一回', toTitle: 'タイトル', save: '画像を保存', post: 'Xでポスト',
       job: 'ホストクラブ', name: '体験ホスト　様', footer: 'tom3games.github.io/job-host',
-      payComm: '売上歩合', payNomi: '指名手当', payBottle: 'シャンパン手当', payMinor: '見抜き手当', payEv: '事件対応手当', payTip: '謎のチップ', dedSilent: '無言', dedEv: '事件のしくじり', evNote: (a, b) => `${a}/${b}件`, tr: '通訳', left: n => `あと${n}回`, dedWarn: '始末書', dedRaid: '営業停止の損害', unitN: '本', unitT: '回', unitP: '人', note: (who, a) => `${who}の会計¥${a.toLocaleString()}の20%`,
+      payComm: '売上歩合', payNomi: '指名手当', payBottle: 'シャンパン手当', payMinor: '見抜き手当', payEv: '事件対応手当', payTip: '謎のチップ', dedSilent: '無言', dedEv: '事件のしくじり', evNote: (a, b) => `${a}/${b}件`, tr: '通訳', left: n => `あと${n}回`, dedWarn: '始末書', dedRaid: '営業停止の損害', unitN: '本', unitT: '回', unitP: '人', unitE: '件', dot: '。', note: (who, a) => `${who}の会計¥${a.toLocaleString()}の20%`,
       ranks: { raid: '営業\n停止', catch: '見抜\nいた', zero: 'クビ', low: '見習い', mid: '合格', top: '今夜\n1番', legend: '伝説' }, rankName: { raid: '営業停止', catch: '見抜いた新人', zero: 'クビ', low: '見習い', mid: '合格', top: '今夜の1番', legend: '伝説の新人' },
       comments: { raid: '明日から店がない。君も私も', catch: '売上ゼロ。でも店は守った', zero: '接客した？ 椅子じゃないよな', low: '聞く耳はある。話す口を持て', mid: '悪くない。財布はもう少しあった', top: '財布の底まで笑って帰ったな', legend: '私の席を譲る。冗談だ。半分は', mom: '母が来た？ 請求書が怖い' },
       shareText: (who, s, b, r, ev, all, sil) => `一晩だけホストで${who}に¥${s.toLocaleString()}使ってもらった。シャンパン${b}本、事件${ev}/${all}件さばいて無言${sil}回。称号は「${r}」 #1日だけ職場体験 #一晩だけホスト`,
@@ -114,10 +114,28 @@ window.HD = (() => {
       raidLove: 'Exploiting a guest\'s romantic feelings can shut a club down. 2025 law', raidTsuke: 'Someone reported us for pressuring guests over tabs', raidMinor: 'You served alcohol to a minor', raidTax: 'That ledger wrote it all down', raidStamp: 'SHUT DOWN', toSlip: 'See payslip',
       minorSent: 'Staff will see her home', nomiFee: 'Request fee', spent: n => `${n} spent`, bottlesHud: n => `Bottles ${n}`, again: 'Again', toTitle: 'Title', save: 'Save image', post: 'Post on X',
       job: 'Host club', name: 'One-night host', footer: 'tom3games.github.io/job-host',
-      payComm: 'Commission', payNomi: 'Request bonus', payBottle: 'Champagne', payMinor: 'Sharp eye', payEv: 'Crisis bonus', payTip: 'Mystery tip', dedSilent: 'Silence', dedEv: 'Botched incidents', evNote: (a, b) => `${a}/${b}`, tr: 'Staff', left: n => `${n} more`, dedWarn: 'Apology', dedRaid: 'Shutdown losses', unitN: '', unitT: 'x', unitP: '', note: (who, a) => `20% of ${who}'s ¥${a.toLocaleString()}`,
+      payComm: 'Commission', payNomi: 'Request bonus', payBottle: 'Champagne', payMinor: 'Sharp eye', payEv: 'Crisis bonus', payTip: 'Mystery tip', dedSilent: 'Silence', dedEv: 'Botched incidents', evNote: (a, b) => `${a}/${b}`, tr: 'Staff', left: n => `${n} more`, dedWarn: 'Apology', dedRaid: 'Shutdown losses', unitN: '', unitT: 'x', unitP: '', unitE: '', dot: '. ', note: (who, a) => `20% of ${who}'s ¥${a.toLocaleString()}`,
       ranks: { raid: 'SHUT\nDOWN', catch: 'SHARP\nEYE', zero: 'FIRED', low: 'ROOKIE', mid: 'PASS', top: 'TOP\nHOST', legend: 'LEGEND' }, rankName: { raid: 'Shut down', catch: 'Sharp-eyed rookie', zero: 'Fired', low: 'Rookie', mid: 'Pass', top: 'Top host tonight', legend: 'Legendary rookie' },
       comments: { raid: 'No club tomorrow. For either of us', catch: 'Zero sales. But you saved the club', zero: 'You served whom? Are you a chair?', low: 'You can listen. Now learn to talk', mid: 'Not bad. Her wallet had more in it', top: 'She emptied her wallet, smiling', legend: 'Take my seat. Joking. Half joking', mom: 'My mother came? Fear the bill' },
       shareText: (who, s, b, r, ev, all, sil) => `Host for a Night: ${who} spent ¥${s.toLocaleString()}, ${b} champagne, ${ev}/${all} incidents handled, ${sil} silences. Rank "${r}" #OneDayJob`,
+    },
+    ko: {
+      series: '하루만 직업 체험 #5', title: '하룻밤만 호스트', sub: '손님 한 명에게 얼마나 쓰게 할까?', start: '출근하기', howto: '플레이 방법', close: '닫기', load: '잔을 닦고 있습니다', privacy: '개인정보 처리',
+      how: ['오늘 밤은 손님 한 명만 전담. 돌아가기 전까지 얼마나 쓰게 할 수 있을까', '손님의 소지품과 몸짓을 보고 속마음을 맞혀라. 들어 주길·웃겨 주길·칭찬받길·챙겨 주길·가만히 두길', '같은 한마디라도 속마음에 따라 정답이 달라진다. 테이블 위 물건은 누르면 읽을 수 있다', '잔의 거품이 사라지기 전에 대답한다. 말이 없으면 식는다', '가게에서는 사건이 일어난다. 바로 움직여라', '몸을 앞으로 기울이면 보틀. 싼 것부터 한 병씩. 너무 이르거나 지갑을 넘으면 돌아간다', '연애 영업과 외상은 가게째 멈춘다'],
+      legal: '이 게임은 풍자입니다. 실제 가게나 인물과는 관계없습니다. 음주는 법정 연령이 된 후에.',
+      boss: '점장', naikin: '직원',
+      intro: ['체험 신입이군. 오늘 밤은 한 명만 맡아', '소지품과 몸짓으로 속마음을 맞혀', '잔의 거품이 사라지기 전에 대답해', '즐겁게 해 준 다음 보틀. 싼 것부터 차례로'], next: '다음', skip: '건너뛰기',
+      tut: { bottle: '몸을 기울였다. 권할 타이밍이다', items: '테이블 위 물건을 누르면 읽을 수 있다' },
+      bottle: '보틀 권하기', menu: '드링크 메뉴', back: '돌아가기', ura: '선배의 낙서', love: '내 여자친구가 되어 줘', tsuke: '외상으로 해도 돼',
+      loveYen: 1000000, tsukeYen: 1500000, idcheck: '먼저 신분증을 확인한다', sold: '완료', locked: '싼 것부터 한 병씩',
+      stopLove: '그거, 가게째 멈춥니다!', stopTsuke: '우리 가게 외상은 그만뒀어요!', stopFine: '시말서', stopOk: '죄송합니다',
+      raidLove: '연애 감정을 이용한 영업은 영업정지 대상. 2025년 일본 법 개정입니다', raidTsuke: '외상으로 손님을 몰아붙이는 가게라고 신고가 들어왔습니다', raidMinor: '미성년자에게 술을 냈습니다', raidTax: '그 장부, 전부 적고 있었습니다', raidStamp: '영업정지', toSlip: '급여 명세서로',
+      minorSent: '직원이 집까지 데려다줍니다', nomiFee: '지명료', spent: n => `${n} 계산`, bottlesHud: n => `보틀 ${n}병`, again: '한 번 더', toTitle: '타이틀', save: '이미지 저장', post: 'X에 게시',
+      job: '호스트 클럽', name: '체험 호스트 님', footer: 'tom3games.github.io/job-host',
+      payComm: '매출 성과급', payNomi: '지명 수당', payBottle: '샴페인 수당', payMinor: '간파 수당', payEv: '사건 대응 수당', payTip: '수수께끼의 팁', dedSilent: '무언', dedEv: '사건 실수', evNote: (a, b) => `${a}/${b}건`, tr: '직원', left: n => `앞으로 ${n}번`, dedWarn: '시말서', dedRaid: '영업정지 손해', unitN: '병', unitT: '회', unitP: '명', unitE: '건', dot: '. ', note: (who, a) => `${who}의 계산 ¥${a.toLocaleString()}의 20%`,
+      ranks: { raid: '영업\n정지', catch: '간파\n했다', zero: '해고', low: '견습', mid: '합격', top: '오늘\n1등', legend: '전설' }, rankName: { raid: '영업정지', catch: '간파한 신입', zero: '해고', low: '견습', mid: '합격', top: '오늘 밤 1등', legend: '전설의 신입' },
+      comments: { raid: '내일부터 가게가 없다. 너도 나도', catch: '매출 0. 그래도 가게는 지켰다', zero: '접객했나? 의자는 아니지', low: '듣는 귀는 있다. 말하는 입을 가져라', mid: '나쁘지 않다. 지갑엔 조금 더 있었다', top: '지갑 바닥까지 웃으며 돌아갔군', legend: '내 자리를 물려주지. 농담이다. 반은', mom: '어머니가 왔다고? 청구서가 무섭다' },
+      shareText: (who, s, b, r, ev, all, sil) => `하룻밤만 호스트에서 ${who}에게 ¥${s.toLocaleString()} 쓰게 했다. 샴페인 ${b}병, 사건 ${ev}/${all}건 해결, 무언 ${sil}회. 칭호는 “${r}” #하룻밤만호스트 #OneDayJob`,
     },
   }
   return { ATT, WALLET, LINE, BOTTLE, CALL, EVENTS, UI }

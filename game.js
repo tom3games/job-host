@@ -2,14 +2,19 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=31'
+import { drawPayslip, totals } from './payslip.js?v=32'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
 const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } }
-let lang = store.get('jh_lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en')
+// 言語: ?lang=ko などで固定して開ける（韓国語のリンクを人に渡す用）。無ければ保存値、無ければ端末の言語
+const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한' }
+const qLang = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2)
+let lang = LANGS.includes(qLang) ? qLang : (LANGS.includes(store.get('jh_lang')) ? store.get('jh_lang') : (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')(navigator.language || 'ja'))
 const L = () => D.UI[lang]
-const tx = o => (o ? (o[lang] ?? o.ja) : '')
+// 韓国語は ko.js の辞書（日本語の文がキー）。訳が無い文は英語で出す
+const tx = o => (o ? (lang === 'ko' ? (window.HKO[o.ja] ?? o.en ?? o.ja) : (o[lang] ?? o.ja)) : '')
+const q = s => lang === 'ja' ? `「${s}」` : ` “${s}”`
 const yen = n => '¥' + Math.round(n).toLocaleString('en-US')
 const len = s => [...s].length
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
@@ -24,7 +29,7 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=31'
+const V = '?v=32'
 const IMG = {}
 const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass', 'nodoame', 'lyrics', 'sticker', 'nails', 'headphones', 'cheki', 'kairo', 'megusuri']
 // 最初の画面に要る物だけ待つ。コールの絵や事件の人物は準備完了のあと裏で読む
@@ -142,7 +147,7 @@ function present(node, kind, again) {
   // しぐさ。本音を指すものから、往復ごとに違う一行。変わり目は酔った合図
   const gs = T.GEST.filter(x => hasW(x, t.want)); t.curGest = gs[(t.gest0 + t.ex) % gs.length]
   if (t.g.speech === 'hoh') {
-    say(tx(T.HOH.line[(t.ex + t.gest0) % T.HOH.line.length])); setClue(`${tx(T.HOH.tr)}「${tx(node.s)}」`, 'tr')
+    say(tx(T.HOH.line[(t.ex + t.gest0) % T.HOH.line.length])); setClue(`${tx(T.HOH.tr)}${q(tx(node.s))}`, 'tr')
   } else {
     say(tx(node.s))
     if (kind === 'free') setClue(tx(T.RAP.freeClue), 'tip')
@@ -181,7 +186,7 @@ function react(t, line, face, then) {
   t.reactFx = { kind: face, at: G.t }
   if (face === 'h') Sfx('good'); else if (face === 'c') { t.shake = G.t; Sfx('bad') }
   let s = tx(line)
-  if (t.g.speech === 'hoh') { say(tx(face === 'h' ? T.HOH.hit : T.HOH.cold)); setClue(`${tx(T.HOH.tr)}「${s}」`, 'tr') } else { say(s); hideClue() }
+  if (t.g.speech === 'hoh') { say(tx(face === 'h' ? T.HOH.hit : T.HOH.cold)); setClue(`${tx(T.HOH.tr)}${q(s)}`, 'tr') } else { say(s); hideClue() }
   later(sayMin(s), () => { if (G.tb === t && t.state !== 'gone') then() })
 }
 function setMood(t, d) { t.mood = Math.max(0, Math.min(100, t.mood + d)); refreshBottle() }
@@ -235,7 +240,7 @@ function startEvent(e) {
   if (E.who === 'none') { t.away = true; t.awayAt = G.t }
   Sfx('ev_' + e.k)
   const line = tx(E.line).replace('{n}', honName(t))
-  if (E.who === 'guest' && t.g.speech === 'hoh') { say(tx(T.HOH.line[2])); setClue(`${tx(T.HOH.tr)}「${line}」`, 'tr') }
+  if (E.who === 'guest' && t.g.speech === 'hoh') { say(tx(T.HOH.line[2])); setClue(`${tx(T.HOH.tr)}${q(line)}`, 'tr') }
   else { say(line, E.who === 'them' ? 'them' : ''); if (e.cue) setClue(tx(e.cue), 'tip'); else hideClue() }
   let lim
   if (E.kind === 'two') lim = Math.max(NUM.EV_TWO, NUM.READ0 + NUM.READ_LINE * (len(line) + (e.cue ? len(tx(e.cue)) : 0)) + 0.04 * E.opts.reduce((a, o) => a + len(tx(o)), 0))
@@ -282,7 +287,7 @@ function evResolve(ok, k) {
   t.reactFx = { kind: ok ? 'h' : 'c', at: G.t }
   if (ok) Sfx('evok'); else { t.shake = G.t; Sfx('bad') }
   const s = tx(line)
-  if (t.g.speech === 'hoh' && !(ev.k === 'hoh' && ok)) { say(tx(ok ? T.HOH.hit : T.HOH.cold)); setClue(`${tx(T.HOH.tr)}「${s}」`, 'tr') }
+  if (t.g.speech === 'hoh' && !(ev.k === 'hoh' && ok)) { say(tx(ok ? T.HOH.hit : T.HOH.cold)); setClue(`${tx(T.HOH.tr)}${q(s)}`, 'tr') }
   else { say(s, ev.k === 'hoh' && ok ? 'them' : ''); hideClue() }
   updateHud()
   later(sayMin(s) + 0.2, () => {
@@ -347,12 +352,13 @@ function raid(kind) {
 const fxc = $('#fx'), fx = fxc.getContext('2d')
 let confetti = []
 function burst(n) { const W = fxc.width, H = fxc.height, C = ['#f4dc9a', '#d9b45f', '#8c1f33', '#fff', '#d8352a']; for (let i = 0; i < n && confetti.length < 260; i++) confetti.push({ x: Math.random() * W, y: -20 - Math.random() * H * 0.5, vx: (Math.random() - .5) * 1.4, vy: 1.6 + Math.random() * 3.2, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, s: 5 + Math.random() * 9, c: C[(Math.random() * C.length) | 0] }) }
-const honName = t => tx(t.g.name) + tx(t.g.hon)
+// 英語は P() が前後の空白を落とすので「Mom」+「ma'am」がくっついていた（2026-12-02 直した）
+const honName = t => { const h = tx(t.g.hon); return tx(t.g.name) + (lang === 'en' && h ? ' ' + h : h) }
 function champagneCall(n, t) {
   const who = honName(t)
   const pool = D.CALL.mid.slice(1), k = G.seed + G.bottles * 3
-  const lines = n === 3 ? [D.CALL.tower[0], { ja: D.CALL.mid[0].ja.replace('{n}', who), en: D.CALL.mid[0].en.replace('{n}', who) }, D.CALL.tower[1], D.CALL.tower[2]]
-    : [D.CALL.open[0], { ja: D.CALL.mid[0].ja.replace('{n}', who), en: D.CALL.mid[0].en.replace('{n}', who) }, pool[k % pool.length]]
+  const lines = n === 3 ? [D.CALL.tower[0], { ja: D.CALL.mid[0].ja.replace('{n}', who), en: D.CALL.mid[0].en.replace('{n}', who), ko: tx(D.CALL.mid[0]).replace('{n}', who) }, D.CALL.tower[1], D.CALL.tower[2]]
+    : [D.CALL.open[0], { ja: D.CALL.mid[0].ja.replace('{n}', who), en: D.CALL.mid[0].en.replace('{n}', who), ko: tx(D.CALL.mid[0]).replace('{n}', who) }, pool[k % pool.length]]
   if (n === 1 || n === 2) lines.push(pool[(k + 4) % pool.length])
   if (n === 2) lines.push(pool[(k + 7) % pool.length])
   lines.push(D.CALL.last[0])
@@ -426,12 +432,12 @@ function buildSlip() {
   if (G.evAll) pay.push({ label: u.payEv, note: u.evNote(G.evOk, G.evAll), yen: G.evOk * NUM.EV_PAY + (G.tips || 0) })
   if (G.minors) pay.push({ label: u.payMinor, note: `${G.minors}${u.unitP}`, yen: NUM.MINOR * G.minors })
   if (G.silent) ded.push({ label: u.dedSilent, note: `${G.silent}${u.unitT}`, yen: NUM.SIL_FINE * G.silent })
-  if (G.evCost) ded.push({ label: u.dedEv, note: `${G.evFail}${u.unitN === '本' ? '件' : ''}`, yen: G.evCost })
+  if (G.evCost) ded.push({ label: u.dedEv, note: `${G.evFail}${u.unitE}`, yen: G.evCost })
   if (G.warns && !raided) ded.push({ label: u.dedWarn, note: `${G.warns}${u.unitT}`, yen: NUM.WARN * G.warns })
   if (raided) ded.push({ label: u.dedRaid, note: '', yen: NUM.RAID })
   const hours = Math.max(1, Math.ceil(t.ex / 3))
   let comment = u.comments[rk]; if (G.mom && !raided) comment = u.comments.mom
-  return { lang, no: 5, job: u.job, date: '2026.11.07', wage: 1200, hours, pay, ded, boss: u.boss, comment: `${u.rankName[rk]}。${comment}`, stamp: u.ranks[rk], stampK: 0, photo: G.snap, footer: u.footer, name: u.name, rk, who, spent: t.spent, evOk: G.evOk, evAll: G.evAll, silent: G.silent }
+  return { lang, no: 5, job: u.job, date: '2026.11.07', wage: 1200, hours, pay, ded, boss: u.boss, comment: `${u.rankName[rk]}${u.dot}${comment}`, stamp: u.ranks[rk], stampK: 0, photo: G.snap, footer: u.footer, name: u.name, rk, who, spent: t.spent, evOk: G.evOk, evAll: G.evAll, silent: G.silent }
 }
 function result() {
   store.set('jh_played', '1')
@@ -501,9 +507,11 @@ function closeMenu() { G.menuOpen = false; $('#menu').hidden = true }
 function buildHow() { const u = L(); $('#howBody').innerHTML = `<h2>${u.howto}</h2>` + u.how.map(s => `<p>${s}</p>`).join('') + `<small>${u.legal}</small><a href="privacy.html">${u.privacy}</a>` }
 function applyLang() {
   const u = L(); document.documentElement.lang = lang
-  $('#tSeries').textContent = u.series; $('#tTitle').innerHTML = lang === 'ja' ? '一晩だけ<em>ホスト</em>' : 'HOST<em>FOR A NIGHT</em>'
+  // 韓国語の字は日本語のフォントに無い。韓国語の時だけ読む（給料明細の canvas が描く前に）
+  if (lang === 'ko' && document.fonts && document.fonts.load) ['900 30px "Gothic A1"', '800 16px "Nanum Myeongjo"'].forEach(f => document.fonts.load(f, '가').then(() => { if (G.mode === 'end' && G.result) drawSlip(G.result.stampK) }).catch(() => {}))
+  $('#tSeries').textContent = u.series; $('#tTitle').innerHTML = ({ ja: '一晩だけ<em>ホスト</em>', en: 'HOST<em>FOR A NIGHT</em>', ko: '하룻밤만<em>호스트</em>' })[lang]
   $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').setAttribute('aria-label', u.howto); $('#howBtn').textContent = u.close; $('#loadT').textContent = u.load
-  $('#bLang').textContent = lang === 'ja' ? 'EN' : 'JA'; $('#tBottle').textContent = u.bottle
+  $('#bLang').textContent = LANG_LABEL[LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]]; $('#tBottle').textContent = u.bottle
   $('#bSayNext').textContent = u.next; $('#bSaySkip').textContent = u.skip; $('#bTitle').setAttribute('aria-label', u.toTitle); $('#bPost').innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/></svg>'; $('#bPost').setAttribute('aria-label', u.post); $('#bAgain').textContent = u.again;
   buildHow(); updateHud()
   if (G.mode === 'intro') { $('#sayNm').textContent = u.boss; sayLine() }
@@ -689,7 +697,7 @@ function bind() {
   const on = (id, fn) => $(id).addEventListener('click', e => { Snd.init(); fn(e) })
   on('#bStart', () => { Sfx('tap'); startNight() })
   on('#bHow', () => { $('#how').hidden = false }); on('#howBtn', () => { $('#how').hidden = true })
-  on('#bLang', () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('jh_lang', lang); applyLang() })
+  on('#bLang', () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set('jh_lang', lang); applyLang() })
   on('#bMute', () => { Snd.setMute(!Snd.muted); muteIcon() })
   on('#bSayNext', introNext); on('#bSaySkip', introEnd)
   on('#bBottle', openMenu); on('#mBack', () => closeMenu())
