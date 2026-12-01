@@ -323,7 +323,7 @@ window.HT = (() => {
           'q 溜め込みすぎず、ちゃんと寝てくださいね|Do not hold it all in. Sleep well > うん。今日は寝る|Yeah. Sleep tonight',
           's （何も言わず、グラスを合わせる）|(Clink glasses, say nothing) > ……いい夜|...Good night')],
       ],
-      hello: S('MVの撮影終わり。ちょっとだけ飲んで帰る|Just wrapped an MV shoot. One drink, then home',
+      hello: S('MVの撮影終わり。一杯だけ飲んで帰る|Just wrapped an MV shoot. One drink, then home',
         'l 今日の撮影、どんなシーンでした？|What scenes did you shoot today? > 聞いて。屋上で朝まで回した|Listen. We shot on a rooftop till dawn',
         'j じゃあ僕、エキストラで映れます？|Can I be an extra? > 後ろで踊る係ならいいよ|Only as a background dancer',
         'p その金髪、カメラ映えしたでしょうね|That blonde must pop on camera > 分かる？監督も褒めてた|Right? The director loved it',
