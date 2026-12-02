@@ -19,12 +19,16 @@ export const PAYSLIP_W = 1080, PAYSLIP_H = 1350
 const L = {
   ja: { series: '1日だけ職場体験', title: '給 料 明 細 書', name: '体験バイト　様', paid: '支給', ded: '控除（減給）', base: '基本給', wageNote: (w, h) => `時給${yen(w)} × ${h}時間`, totalPay: '支給合計', totalDed: '控除合計', net: '今日の手取り', boss: 'ひとこと', none: 'なし（えらい）', unit: '円' },
   ko: { series: '하루만 직업 체험', title: '급 여 명 세 서', name: '체험 알바 님', paid: '지급', ded: '공제(감봉)', base: '기본급', wageNote: (w, h) => `시급 ${yen(w)} × ${h}시간`, totalPay: '지급 합계', totalDed: '공제 합계', net: '오늘의 실수령액', boss: '한마디', none: '없음(장하다)', unit: '엔' },
+  zh: { series: '一日职业体验', title: '工 资 明 细 单', name: '体验牛郎　先生', paid: '应发', ded: '扣除（减薪）', base: '基本工资', wageNote: (w, h) => `时薪${yen(w)} × ${h}小时`, totalPay: '应发合计', totalDed: '扣除合计', net: '今日实得', boss: '一句话', none: '无（真棒）', unit: '日元' },
   en: { series: 'ONE-DAY JOB EXPERIENCE', title: 'PAYSLIP', name: 'One-day temp', paid: 'EARNINGS', ded: 'DEDUCTIONS', base: 'Base pay', wageNote: (w, h) => `¥${num(w)}/h × ${h}h`, totalPay: 'Total earnings', totalDed: 'Total deductions', net: 'TAKE-HOME TODAY', boss: 'says', none: 'None (nice)', unit: '' },
 }
 const num = n => Math.round(Math.abs(n)).toLocaleString('en-US')
 const yen = n => `${n < 0 ? '−' : ''}¥${num(n)}`
-const FJ = '"Zen Maru Gothic","Gothic A1","Hiragino Maru Gothic ProN","Hiragino Sans","Apple SD Gothic Neo","Yu Gothic","Malgun Gothic",sans-serif'
-const FD = '"Dela Gothic One","Zen Maru Gothic","Gothic A1","Hiragino Sans","Apple SD Gothic Neo",sans-serif'
+// 中国語（簡体）は日本語のフォントの漢字が日本の字形になるので、Noto Sans SC を先に（2026-12-03）
+const FZ = '"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif'
+let FJ = '"Zen Maru Gothic","Gothic A1","Hiragino Maru Gothic ProN","Hiragino Sans","Apple SD Gothic Neo","Yu Gothic","Malgun Gothic",sans-serif'
+let FD = '"Dela Gothic One","Zen Maru Gothic","Gothic A1","Hiragino Sans","Apple SD Gothic Neo",sans-serif'
+const FJ0 = FJ, FD0 = FD
 const MONO = '"Dela Gothic One","Zen Maru Gothic",sans-serif'
 function rr(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath() }
 function fitText(x, s, maxW, size, font, weight = '900') { let f = size; do { x.font = `${weight} ${f}px ${font}`; if (x.measureText(s).width <= maxW) break; f -= 2 } while (f > 12); return f }
@@ -40,6 +44,7 @@ export function totals(d) {
 
 export function drawPayslip(canvas, d, th) {
   const c = canvas || document.createElement('canvas'); c.width = PAYSLIP_W; c.height = PAYSLIP_H
+  FJ = d.lang === 'zh' ? FZ : FJ0; FD = d.lang === 'zh' ? FZ : FD0
   const x = c.getContext('2d'), T = L[d.lang] || L.ja, W = PAYSLIP_W, H = PAYSLIP_H, tt = totals(d)
   const ink = '#1d1a16', paper = '#fbf6ea', line = 'rgba(29,26,22,.22)'
   // 机（背景）

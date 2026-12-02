@@ -2,19 +2,21 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=34'
+import { drawPayslip, totals } from './payslip.js?v=35'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
 const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } }
 // 言語: ?lang=ko などで固定して開ける（韓国語のリンクを人に渡す用）。無ければ保存値、無ければ端末の言語
-const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+const LANGS = ['ja', 'en', 'ko', 'zh'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국', zh: '中文' }
 const qLang = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2)
-let lang = LANGS.includes(qLang) ? qLang : (LANGS.includes(store.get('jh_lang')) ? store.get('jh_lang') : (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')(navigator.language || 'ja'))
+let lang = LANGS.includes(qLang) ? qLang : (LANGS.includes(store.get('jh_lang')) ? store.get('jh_lang') : (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : n.startsWith('zh') ? 'zh' : 'en')(navigator.language || 'ja'))
 const L = () => D.UI[lang]
 // 韓国語は ko.js の辞書（日本語の文がキー）。訳が無い文は英語で出す
-const tx = o => (o ? (lang === 'ko' ? (window.HKO[o.ja] ?? o.en ?? o.ja) : (o[lang] ?? o.ja)) : '')
-const q = s => lang === 'ja' ? `「${s}」` : ` “${s}”`
+// 中国語（簡体）は zh.js。同じ作り。{n} を入れた文は ja/en と同じ鍵（lang の名前）に訳を持たせる
+const DICT = { ko: window.HKO, zh: window.HZH }
+const tx = o => (o ? (lang === 'ja' || lang === 'en' ? (o[lang] ?? o.ja) : (o[lang] ?? DICT[lang][o.ja] ?? o.en ?? o.ja)) : '')
+const q = s => lang === 'ja' ? `「${s}」` : lang === 'zh' ? `“${s}”` : ` “${s}”`
 const yen = n => '¥' + Math.round(n).toLocaleString('en-US')
 const len = s => [...s].length
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
@@ -29,7 +31,7 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=34'
+const V = '?v=35'
 const IMG = {}
 const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass', 'nodoame', 'lyrics', 'sticker', 'nails', 'headphones', 'cheki', 'kairo', 'megusuri']
 // 最初の画面に要る物だけ待つ。コールの絵や事件の人物は準備完了のあと裏で読む
@@ -357,8 +359,8 @@ const honName = t => { const h = tx(t.g.hon); return tx(t.g.name) + (lang === 'e
 function champagneCall(n, t) {
   const who = honName(t)
   const pool = D.CALL.mid.slice(1), k = G.seed + G.bottles * 3
-  const lines = n === 3 ? [D.CALL.tower[0], { ja: D.CALL.mid[0].ja.replace('{n}', who), en: D.CALL.mid[0].en.replace('{n}', who), ko: tx(D.CALL.mid[0]).replace('{n}', who) }, D.CALL.tower[1], D.CALL.tower[2]]
-    : [D.CALL.open[0], { ja: D.CALL.mid[0].ja.replace('{n}', who), en: D.CALL.mid[0].en.replace('{n}', who), ko: tx(D.CALL.mid[0]).replace('{n}', who) }, pool[k % pool.length]]
+  const lines = n === 3 ? [D.CALL.tower[0], { ja: D.CALL.mid[0].ja.replace('{n}', who), en: D.CALL.mid[0].en.replace('{n}', who), [lang]: tx(D.CALL.mid[0]).replace('{n}', who) }, D.CALL.tower[1], D.CALL.tower[2]]
+    : [D.CALL.open[0], { ja: D.CALL.mid[0].ja.replace('{n}', who), en: D.CALL.mid[0].en.replace('{n}', who), [lang]: tx(D.CALL.mid[0]).replace('{n}', who) }, pool[k % pool.length]]
   if (n === 1 || n === 2) lines.push(pool[(k + 4) % pool.length])
   if (n === 2) lines.push(pool[(k + 7) % pool.length])
   lines.push(D.CALL.last[0])
@@ -508,8 +510,9 @@ function buildHow() { const u = L(); $('#howBody').innerHTML = `<h2>${u.howto}</
 function applyLang() {
   const u = L(); document.documentElement.lang = lang
   // 韓国語の字は日本語のフォントに無い。韓国語の時だけ読む（給料明細の canvas が描く前に）
+  if (lang === 'zh' && document.fonts && document.fonts.load) ['900 30px "Noto Sans SC"', '700 16px "Noto Serif SC"'].forEach(f => document.fonts.load(f, '汉').then(() => { if (G.mode === 'end' && G.result) drawSlip(G.result.stampK) }).catch(() => {}))
   if (lang === 'ko' && document.fonts && document.fonts.load) ['900 30px "Gothic A1"', '800 16px "Nanum Myeongjo"'].forEach(f => document.fonts.load(f, '가').then(() => { if (G.mode === 'end' && G.result) drawSlip(G.result.stampK) }).catch(() => {}))
-  $('#tSeries').textContent = u.series; $('#tTitle').innerHTML = ({ ja: '一晩だけ<em>ホスト</em>', en: 'HOST<em>FOR A NIGHT</em>', ko: '하룻밤만<em>호스트</em>' })[lang]
+  $('#tSeries').textContent = u.series; $('#tTitle').innerHTML = ({ ja: '一晩だけ<em>ホスト</em>', en: 'HOST<em>FOR A NIGHT</em>', ko: '하룻밤만<em>호스트</em>', zh: '只当一晚<em>牛郎</em>' })[lang]
   $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').setAttribute('aria-label', u.howto); $('#howBtn').textContent = u.close; $('#loadT').textContent = u.load
   $('#bLang').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>' + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang))); $('#tBottle').textContent = u.bottle
   $('#bSayNext').textContent = u.next; $('#bSaySkip').textContent = u.skip; $('#bTitle').setAttribute('aria-label', u.toTitle); $('#bPost').innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/></svg>'; $('#bPost').setAttribute('aria-label', u.post); $('#bAgain').textContent = u.again;

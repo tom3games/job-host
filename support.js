@@ -33,6 +33,8 @@
   var en = 'Buy the dev ' + script.getAttribute('data-en')
   // 韓国語（2026-12-02）。data-ko が無いゲームは「応援する」だけにする
   var ko = script.getAttribute('data-ko') ? '개발자에게 ' + script.getAttribute('data-ko') + ' 사 주기' : '개발자 응원하기'
+  // 中国語（2026-12-03）。data-zh は「喝香槟」のように動詞つき。無いゲームは「支持开发者」だけ
+  var zh = script.getAttribute('data-zh') ? '请开发者' + script.getAttribute('data-zh') : '支持开发者'
   var again = document.getElementById('bAgain') || document.getElementById('btnAgain')
   if (!again || document.getElementById('tmSupport')) return
 
@@ -64,9 +66,10 @@
 
   function setText() {
     var kr = /[\uac00-\ud7a3]/.test(again.textContent)
-    var jp = !kr && (/[ぁ-んァ-ヶ一-龠]/.test(again.textContent) || !again.textContent.trim())
-    label.textContent = kr ? ko : jp ? ja : en
-    home.textContent = kr ? '히마츠부시 요코초로 돌아가기' : jp ? 'ひまつぶし横丁へ戻る' : 'Back to Himatsubushi Yokocho'
+    var cn = !kr && /^zh/i.test(document.documentElement.lang || '')
+    var jp = !kr && !cn && (/[ぁ-んァ-ヶ一-龠]/.test(again.textContent) || !again.textContent.trim())
+    label.textContent = kr ? ko : cn ? zh : jp ? ja : en
+    home.textContent = kr ? '히마츠부시 요코초로 돌아가기' : cn ? '返回消磨时间横丁' : jp ? 'ひまつぶし横丁へ戻る' : 'Back to Himatsubushi Yokocho'
   }
   setText()
   new MutationObserver(setText).observe(again, { childList: true, characterData: true, subtree: true })

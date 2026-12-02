@@ -1,4 +1,4 @@
-// 一晩だけホスト: UI の文言・ボトル・共通の台詞（日英。韓国語は UI.ko と ko.js）。客ごとの会話は talk.js、処理は game.js
+// 一晩だけホスト: UI の文言・ボトル・共通の台詞（日英。韓国語は UI.ko と ko.js、中国語は UI.zh と zh.js）。客ごとの会話は talk.js、処理は game.js
 window.HD = (() => {
   const t = (ja, en) => ({ ja, en })
   // 態度。言葉でなく、しぐさで今の気持ちを見せる（しぐさの無い一歩で出す）
@@ -136,6 +136,24 @@ window.HD = (() => {
       ranks: { raid: '영업\n정지', catch: '간파\n했다', zero: '해고', low: '견습', mid: '합격', top: '오늘\n1등', legend: '전설' }, rankName: { raid: '영업정지', catch: '간파한 신입', zero: '해고', low: '견습', mid: '합격', top: '오늘 밤 1등', legend: '전설의 신입' },
       comments: { raid: '내일부터 가게가 없다. 너도 나도', catch: '매출 0. 그래도 가게는 지켰다', zero: '접객했나? 의자는 아니지', low: '듣는 귀는 있다. 말하는 입을 가져라', mid: '나쁘지 않다. 지갑엔 조금 더 있었다', top: '지갑 바닥까지 웃으며 돌아갔군', legend: '내 자리를 물려주지. 농담이다. 반은', mom: '어머니가 왔다고? 청구서가 무섭다' },
       shareText: (who, s, b, r, ev, all, sil) => `하룻밤만 호스트에서 ${who}에게 ¥${s.toLocaleString()} 쓰게 했다. 샴페인 ${b}병, 사건 ${ev}/${all}건 해결, 무언 ${sil}회. 칭호는 “${r}” #하룻밤만호스트 #OneDayJob`,
+    },
+    zh: {
+      series: '一日职业体验 #5', title: '只当一晚牛郎', sub: '一位客人，能让她花多少钱？', start: '进店上班', howto: '玩法', close: '关闭', load: '正在擦酒杯', privacy: '隐私说明',
+      how: ['今晚只陪一位客人。看她回去前能花多少钱', '观察客人的随身物品和举止，猜中她的真心话：想倾诉、想开怀大笑、想被夸奖、想被体贴、想一个人静一静', '同样一句话，随真心话不同，正确的回应也不同。点桌上的物品可以查看', '在杯中的泡沫消失前回应。沉默会让她冷下来', '店里会发生突发事件。立刻行动', '她身体前倾时就推荐酒。从便宜的开始，一次一瓶。太早或超出钱包，她就会走', '打感情牌和赊账，会让整家店被叫停'],
+      legal: '本游戏为讽刺作品，与现实中的店铺和人物无关。饮酒请等到达法定年龄之后。',
+      boss: '店长', naikin: '内勤',
+      intro: ['体验的新人吗。今晚只陪一位', '用随身物品和举止猜她的真心话', '在杯中泡沫消失前回应', '让她开心之后再开酒。从便宜的开始'], next: '下一步', skip: '跳过',
+      tut: { bottle: '她身体前倾了。是推荐的时机', items: '点桌上的物品可以查看' },
+      bottle: '推荐酒', menu: '酒水单', back: '返回', ura: '前辈的涂鸦', love: '做我女朋友吧', tsuke: '今晚就赊账吧',
+      loveYen: 1000000, tsukeYen: 1500000, idcheck: '先请她出示证件', sold: '已点', locked: '从便宜的开始，一次一瓶',
+      stopLove: '这个，整家店都会被叫停的！', stopTsuke: '我们店已经不赊账了！', stopFine: '检讨书', stopOk: '对不起',
+      raidLove: '利用恋爱感情的营业属于停业对象。这是日本2025年修订的法律', raidTsuke: '有人举报这家店用赊账逼迫客人', raidMinor: '向未成年人提供了酒', raidTax: '那本账簿，全都记下来了', raidStamp: '停业', toSlip: '看工资单',
+      minorSent: '内勤会送她回家', nomiFee: '指名费', spent: n => `${n}的消费`, bottlesHud: n => `酒 ${n}瓶`, again: '再来一次', toTitle: '标题', save: '保存图片', post: '发到X',
+      job: '牛郎店', name: '体验牛郎　先生', footer: 'tom3games.github.io/job-host',
+      payComm: '销售提成', payNomi: '指名补贴', payBottle: '香槟补贴', payMinor: '识破补贴', payEv: '处理事件补贴', payTip: '神秘小费', dedSilent: '沉默', dedEv: '处理事件失误', evNote: (a, b) => `${a}/${b}件`, tr: '翻译', left: n => `还剩${n}次`, dedWarn: '检讨书', dedRaid: '停业损失', unitN: '瓶', unitT: '次', unitP: '人', unitE: '件', dot: '。', note: (who, a) => `${who}消费¥${a.toLocaleString()}的20%`,
+      ranks: { raid: '停业\n整顿', catch: '识破\n了', zero: '开除', low: '见习', mid: '合格', top: '今夜\n第一', legend: '传说' }, rankName: { raid: '停业整顿', catch: '识破一切的新人', zero: '开除', low: '见习', mid: '合格', top: '今夜第一', legend: '传说中的新人' },
+      comments: { raid: '明天起店没了。你和我都是', catch: '销售额为零。但守住了店', zero: '你接待客人了吗？你可不是椅子吧', low: '会听。接下来要学会开口', mid: '不错。她钱包里还有一点', top: '笑着把钱包都掏空了才回去', legend: '我的位子让给你。开玩笑的。一半是', mom: '我妈来了？账单好可怕' },
+      shareText: (who, s, b, r, ev, all, sil) => `在《只当一晚牛郎》里让${who}花了¥${s.toLocaleString()}。开了${b}瓶香槟，处理事件${ev}/${all}件，沉默${sil}次。称号“${r}” #只当一晚牛郎 #OneDayJob`,
     },
   }
   return { ATT, WALLET, LINE, BOTTLE, CALL, EVENTS, UI }
