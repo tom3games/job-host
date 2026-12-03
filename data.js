@@ -84,7 +84,7 @@ window.HD = (() => {
 
   const UI = {
     ja: {
-      series: '1日だけ職場体験 #5', title: '一晩だけホスト', sub: '1人の客に、いくら使わせる？', start: '入店する', shift: '退勤まで働く', sendOff: 'お見送り', shiftIntro: ['今夜は閉店の1時まで', 'もう絞れないと思ったら「お見送り」。次の姫を付ける'], closing: '1時。閉店です', nextGuest: n => `${n}人目の姫が来た`, guestsN: n => `姫${n}人`, nth: n => `${n}人目`, howto: '遊び方', close: '閉じる', load: 'グラスを磨いています', privacy: 'プライバシーについて',
+      series: '1日だけ職場体験 #5', title: '一晩だけホスト', sub: '1人の客に、いくら使わせる？', start: '入店する', shift: '退勤まで働く', sendOff: 'お見送り', shiftIntro: ['体験の新人か。今夜は閉店の1時まで、来た姫に付け', 'もう絞れないと思ったら「お見送り」。次の姫を付ける'], closing: '1時。閉店です', nextGuest: n => `${n}人目の姫が来た`, guestsN: n => `姫${n}人`, nth: n => `${n}人目`, howto: '遊び方', close: '閉じる', load: 'グラスを磨いています', privacy: 'プライバシーについて',
       how: ['今夜は客1人に付きっきり。帰るまでにいくら使ってもらえるか', '客の持ち物としぐさを見て、本音を当てろ。聞いてほしい・笑いたい・褒めてほしい・気遣ってほしい・そっとしてほしい', '同じ一言でも、本音で正しい返事は変わる。卓の物は押すと読める', 'グラスの泡が消える前に返す。黙ると冷める', '店では事件が起きる。すぐ動け', '身を乗り出したらボトル。安い順に1本ずつ。早すぎと財布超えは帰る', '色恋とツケは店ごと止まる', '「退勤まで働く」は閉店の1時まで姫が次々来る。もう絞れないと思ったら「お見送り」で次の姫へ'],
       legal: 'このゲームは風刺です。実在の店や人物とは関係ありません。お酒は20歳になってから。',
       boss: '店長', naikin: '内勤',
@@ -102,7 +102,7 @@ window.HD = (() => {
       shareText: (who, s, b, r, ev, all, sil) => `一晩だけホストで${who}に¥${s.toLocaleString()}使ってもらった。シャンパン${b}本、事件${ev}/${all}件さばいて無言${sil}回。称号は「${r}」 #1日だけ職場体験 #一晩だけホスト`,
     },
     en: {
-      series: 'ONE-DAY JOB #5', title: 'HOST FOR A NIGHT', sub: 'One guest. How much will they spend?', start: 'Clock in', shift: 'Work till close', sendOff: 'See her out', shiftIntro: ['Tonight you work till we close at 1 a.m.', 'Squeezed her dry? Tap "See her out" and I seat the next guest'], closing: '1 a.m. Closing time', nextGuest: n => `Guest #${n} is here`, guestsN: n => `${n} guests`, nth: n => `#${n}`, howto: 'How to play', close: 'Close', load: 'Polishing the glasses', privacy: 'Privacy',
+      series: 'ONE-DAY JOB #5', title: 'HOST FOR A NIGHT', sub: 'One guest. How much will they spend?', start: 'Clock in', shift: 'Work till close', sendOff: 'See her out', shiftIntro: ['A temp? Tonight you take every guest till we close at 1 a.m.', 'Squeezed her dry? Tap "See her out" and I seat the next guest'], closing: '1 a.m. Closing time', nextGuest: n => `Guest #${n} is here`, guestsN: n => `${n} guests`, nth: n => `#${n}`, howto: 'How to play', close: 'Close', load: 'Polishing the glasses', privacy: 'Privacy',
       how: ['You host one guest all night. How much will she spend before leaving?', 'Read her things and gestures to guess what she wants: to vent, to laugh, praise, care, or quiet', 'The same line needs a different reply for each want. Tap items on the table to read them', 'Answer before the foam in her glass is gone. Silence cools her off', 'Things happen in a club. React fast', 'When she leans in, offer a bottle, cheapest first. Too early or over budget and she leaves', 'Romance bait and tabs shut the whole club down', 'In "Work till close", guests keep coming until we close at 1 a.m. Squeezed one dry? "See her out" and take the next'],
       legal: 'This game is satire. No relation to real clubs or people. Drink only when of legal age.',
       boss: 'Manager', naikin: 'Floor staff',
@@ -120,7 +120,7 @@ window.HD = (() => {
       shareText: (who, s, b, r, ev, all, sil) => `Host for a Night: ${who} spent ¥${s.toLocaleString()}, ${b} champagne, ${ev}/${all} incidents handled, ${sil} silences. Rank "${r}" #OneDayJob`,
     },
     ko: {
-      series: '하루만 직업 체험 #5', title: '하룻밤만 호스트', sub: '손님 한 명에게 얼마나 쓰게 할까?', start: '출근하기', shift: '퇴근까지 일하기', sendOff: '배웅하기', shiftIntro: ['오늘 밤은 새벽 1시 마감까지', '더 짜낼 게 없으면 ‘배웅하기’. 다음 손님을 붙여 주지'], closing: '1시. 영업 끝', nextGuest: n => `${n}번째 손님이 왔다`, guestsN: n => `공주 ${n}명`, nth: n => `${n}번째`, howto: '플레이 방법', close: '닫기', load: '잔을 닦고 있습니다', privacy: '개인정보 처리',
+      series: '하루만 직업 체험 #5', title: '하룻밤만 호스트', sub: '손님 한 명에게 얼마나 쓰게 할까?', start: '출근하기', shift: '퇴근까지 일하기', sendOff: '배웅하기', shiftIntro: ['체험 신입이군. 오늘 밤은 새벽 1시 마감까지 오는 손님마다 맡아', '더 짜낼 게 없으면 ‘배웅하기’. 다음 손님을 붙여 주지'], closing: '1시. 영업 끝', nextGuest: n => `${n}번째 손님이 왔다`, guestsN: n => `공주 ${n}명`, nth: n => `${n}번째`, howto: '플레이 방법', close: '닫기', load: '잔을 닦고 있습니다', privacy: '개인정보 처리',
       how: ['오늘 밤은 손님 한 명만 전담. 돌아가기 전까지 얼마나 쓰게 할 수 있을까', '손님의 소지품과 몸짓을 보고 속마음을 맞혀라. 들어 주길·웃겨 주길·칭찬받길·챙겨 주길·가만히 두길', '같은 한마디라도 속마음에 따라 정답이 달라진다. 테이블 위 물건은 누르면 읽을 수 있다', '잔의 거품이 사라지기 전에 대답한다. 말이 없으면 식는다', '가게에서는 사건이 일어난다. 바로 움직여라', '몸을 앞으로 기울이면 보틀. 싼 것부터 한 병씩. 너무 이르거나 지갑을 넘으면 돌아간다', '연애 영업과 외상은 가게째 멈춘다', '‘퇴근까지 일하기’는 새벽 1시 마감까지 손님이 계속 온다. 더 짜낼 게 없으면 ‘배웅하기’로 다음 손님에게'],
       legal: '이 게임은 풍자입니다. 실제 가게나 인물과는 관계없습니다. 음주는 법정 연령이 된 후에.',
       boss: '점장', naikin: '직원',
@@ -138,7 +138,7 @@ window.HD = (() => {
       shareText: (who, s, b, r, ev, all, sil) => `하룻밤만 호스트에서 ${who}에게 ¥${s.toLocaleString()} 쓰게 했다. 샴페인 ${b}병, 사건 ${ev}/${all}건 해결, 무언 ${sil}회. 칭호는 “${r}” #하룻밤만호스트 #OneDayJob`,
     },
     zh: {
-      series: '一日职业体验 #5', title: '只当一晚牛郎', sub: '一位客人，能让她花多少钱？', start: '进店上班', shift: '干到下班', sendOff: '送客', shiftIntro: ['今晚干到凌晨1点打烊', '觉得榨不出钱了就按“送客”，给你换下一位'], closing: '1点了，打烊', nextGuest: n => `第${n}位客人来了`, guestsN: n => `${n}位公主`, nth: n => `第${n}位`, howto: '玩法', close: '关闭', load: '正在擦酒杯', privacy: '隐私说明',
+      series: '一日职业体验 #5', title: '只当一晚牛郎', sub: '一位客人，能让她花多少钱？', start: '进店上班', shift: '干到下班', sendOff: '送客', shiftIntro: ['体验的新人吗。今晚到凌晨1点打烊，来一位陪一位', '觉得榨不出钱了就按“送客”，给你换下一位'], closing: '1点了，打烊', nextGuest: n => `第${n}位客人来了`, guestsN: n => `${n}位公主`, nth: n => `第${n}位`, howto: '玩法', close: '关闭', load: '正在擦酒杯', privacy: '隐私说明',
       how: ['今晚只陪一位客人。看她回去前能花多少钱', '观察客人的随身物品和举止，猜中她的真心话：想倾诉、想开怀大笑、想被夸奖、想被体贴、想一个人静一静', '同样一句话，随真心话不同，正确的回应也不同。点桌上的物品可以查看', '在杯中的泡沫消失前回应。沉默会让她冷下来', '店里会发生突发事件。立刻行动', '她身体前倾时就推荐酒。从便宜的开始，一次一瓶。太早或超出钱包，她就会走', '打感情牌和赊账，会让整家店被叫停', '“干到下班”模式里，客人会一位接一位来，直到凌晨1点打烊。觉得榨不出钱了就按“送客”，换下一位'],
       legal: '本游戏为讽刺作品，与现实中的店铺和人物无关。饮酒请等到达法定年龄之后。',
       boss: '店长', naikin: '内勤',

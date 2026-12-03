@@ -344,6 +344,11 @@ await t('[退勤まで] お見送りで今の姫が帰り、別の姫が座る�
   const b = await p.evaluate(() => ({ g: HC.state().guests, k: HC.state().k, sMin: HC.G.sMin, clock: document.querySelector('#hClock').textContent, hud: document.querySelector('#hTable').textContent, sales: HC.state().sales, done: HC.G.done.map(t => t.spent) }))
   expect(a.out && a.clock === '19:00' && a.hud.startsWith('1人目') && b.g === 2 && b.k !== k1 && b.sMin === ex1 * 10 + 10 && b.hud.startsWith('2人目') && b.sales === b.done.reduce((x, y) => x + y, 0), JSON.stringify({ a, b, k1, ex1 }))
 })
+await t('[退勤まで] 店長の説明に「1人だけ」が出ず、閉店の1時とお見送りの話が出る（4言語）', async () => {
+  const r = await p.evaluate(() => ['ja', 'en', 'ko', 'zh'].map(l => { HC.setLang(l); HC.start(9, { shift: true }); const lines = HC.G.introL.join(' / '); HC.setLang('ja'); return { l, lines } }).concat([HC.start(1, { skipIntro: true })].filter(() => false)))
+  const bad = r.filter(x => /1人だけ|one guest|한 명만|只陪一位/.test(x.lines) || !/1/.test(x.lines))
+  expect(!bad.length && r[0].lines.includes('閉店の1時') && r[0].lines.includes('お見送り'), JSON.stringify(r)); return r[0].lines
+})
 await t('[退勤まで] 押せるのは返事を選ぶ時だけ（姫が話している間・事件の最中は押せない）', async () => {
   await fresh(4, 'g1', { shift: true }); const a = await p.evaluate(() => ({ d: document.querySelector('#bOut').disabled, r: HC.sendOff() }))
   expect(a.d && a.r === false, JSON.stringify(a))

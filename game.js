@@ -2,7 +2,7 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=38'
+import { drawPayslip, totals } from './payslip.js?v=39'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
@@ -31,7 +31,7 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=38'
+const V = '?v=39'
 // 退勤まで（2026-12-04 本人「退勤時間までできるモード」「姫を追い出すボタン」）: 19:00 入店、01:00 閉店。会話1往復10分・次の姫が座るまで10分
 const SHIFT = { START: 19 * 60, LEN: 6 * 60, EX: 10, SEAT: 10 }
 const shiftTotal = () => (G.done || []).reduce((a, t) => a + t.spent, 0) + (G.tb ? G.tb.spent : 0)
@@ -117,7 +117,8 @@ function startNight(seed, opts = {}) {
   updateHud(); show('vPlay'); setCards(null)
   if (opts.skipIntro) { seat(); return }
   G.mode = 'intro'
-  G.introI = 0; G.introL = G.shift ? [...L().intro, ...L().shiftIntro] : L().intro; $('#sayImg').src = 'img/s_boss.webp' + V; $('#sayNm').textContent = L().boss; sayLine(); $('#say').hidden = false
+  // 退勤までは店長の最初の一言を差し替える（「今夜は1人だけ付け」が出ていた。2026-12-04 本人）
+  G.introI = 0; G.introL = G.shift ? [L().shiftIntro[0], ...L().intro.slice(1), L().shiftIntro[1]] : L().intro; $('#sayImg').src = 'img/s_boss.webp' + V; $('#sayNm').textContent = L().boss; sayLine(); $('#say').hidden = false
 }
 function sayLine() { $('#sayLine').textContent = (G.introL || L().intro)[G.introI] }
 function introNext() { Sfx('card'); G.introI++; if (G.introI >= (G.introL || L().intro).length) introEnd(); else sayLine() }
