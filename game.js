@@ -2,7 +2,7 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=36'
+import { drawPayslip, totals } from './payslip.js?v=37'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
@@ -31,7 +31,11 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=36'
+const V = '?v=37'
+// 退勤まで（2026-12-04 本人「退勤時間までできるモード」「姫を追い出すボタン」）: 19:00 入店、01:00 閉店。会話1往復10分・次の姫が座るまで10分
+const SHIFT = { START: 19 * 60, LEN: 6 * 60, EX: 10, SEAT: 10 }
+const shiftTotal = () => (G.done || []).reduce((a, t) => a + t.spent, 0) + (G.tb ? G.tb.spent : 0)
+const shiftRank = s => !s ? 'zero' : s >= 5000000 ? 'legend' : s >= 3000000 ? 'top' : s >= 1200000 ? 'mid' : 'low'
 const IMG = {}
 const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'fish', 'nose', 'ticket', 'book', 'earbuds', 'readers', 'ledger', 'cards', 'coupons', 'pass', 'nodoame', 'lyrics', 'sticker', 'nails', 'headphones', 'cheki', 'kairo', 'megusuri']
 // 最初の画面に要る物だけ待つ。コールの絵や事件の人物は準備完了のあと裏で読む
@@ -105,7 +109,7 @@ function startNight(seed, opts = {}) {
   G.gen = (G.gen || 0) + 1
   G.seed = seed ?? ((Math.random() * 1e9) | 0)
   const t = buildPlay(G.seed, opts.guest || URL_GUEST, opts)
-  Object.assign(G, { tb: t, ended: null, snap: null, log: [], tasks: [], mom: false, bottles: 0, warns: 0, minors: 0, callState: null, menuOpen: false, count: null, stampAt: null, result: null, total: null, raidKind: null, ev: null, evVis: null, evAll: 0, evOk: 0, evCost: 0, evFail: 0, tips: 0, silent: 0, clock: null })
+  Object.assign(G, { shift: !!opts.shift, done: [], sMin: 0, closing: false, tb: t, ended: null, snap: null, log: [], tasks: [], mom: false, bottles: 0, warns: 0, minors: 0, callState: null, menuOpen: false, count: null, stampAt: null, result: null, total: null, raidKind: null, ev: null, evVis: null, evAll: 0, evOk: 0, evCost: 0, evFail: 0, tips: 0, silent: 0, clock: null })
   G.rookie = store.get('jh_played') !== '1'
   for (const n of faces(t.g)) loadImg(n)
   if (!$('#callCrew').getAttribute('src')) $('#callCrew').src = 'img/crew.webp' + V
@@ -113,10 +117,10 @@ function startNight(seed, opts = {}) {
   updateHud(); show('vPlay'); setCards(null)
   if (opts.skipIntro) { seat(); return }
   G.mode = 'intro'
-  G.introI = 0; $('#sayImg').src = 'img/s_boss.webp' + V; $('#sayNm').textContent = L().boss; sayLine(); $('#say').hidden = false
+  G.introI = 0; G.introL = G.shift ? [...L().intro, ...L().shiftIntro] : L().intro; $('#sayImg').src = 'img/s_boss.webp' + V; $('#sayNm').textContent = L().boss; sayLine(); $('#say').hidden = false
 }
-function sayLine() { $('#sayLine').textContent = L().intro[G.introI] }
-function introNext() { Sfx('card'); G.introI++; if (G.introI >= L().intro.length) introEnd(); else sayLine() }
+function sayLine() { $('#sayLine').textContent = (G.introL || L().intro)[G.introI] }
+function introNext() { Sfx('card'); G.introI++; if (G.introI >= (G.introL || L().intro).length) introEnd(); else sayLine() }
 function introEnd() { if (G.mode !== 'intro') return; $('#say').hidden = true; seat() }
 function hideAll() { for (const id of ['#menu', '#call', '#stop', '#raid', '#say', '#how']) $(id).hidden = true; hideBubble(); hideClue() }
 
@@ -154,6 +158,7 @@ function present(node, kind, again) {
     say(tx(node.s))
     if (kind === 'free') setClue(tx(T.RAP.freeClue), 'tip')
     else if (kind === 'kanojo') setClue(tx(T.RAP.kanojo.clue))
+    else if (kind === 'close' && G.closing) setClue(L().closing, 'tip')
     else if (t.switchNow) { t.switchNow = false; setClue(tx(T.SWITCH), 'tip') }
     else if (kind === 'hello' && store.get('jh_tut_i') !== '1') { store.set('jh_tut_i', '1'); setClue(L().tut.items, 'tip') }
     else if (store.get('jh_tut') !== '1' && bottleReady(t)) { store.set('jh_tut', '1'); setClue(L().tut.bottle, 'tip') }
@@ -196,9 +201,12 @@ const leaving = t => t.mood <= 0 || t.strikes >= 2 || t.sil >= NUM.SIL_OUT
 function advance() {
   const t = G.tb; if (!t || t.state === 'gone') return
   t.ex++
+  if (G.shift) { G.sMin += SHIFT.EX; updateHud() }
   // 勧めどきなのに、その往復でボトルを勧めなかった回数（Dayun の「私が彼女で」に使う）
   t.readyRun = bottleReady(t) && !t.offered ? (t.readyRun || 0) + 1 : 0; t.offered = false
   if (leaving(t) || t.kind === 'close') return leave()
+  // 退勤まで: 閉店の時間が来たら、今の姫は帰り際の一言へ
+  if (G.shift && !G.closing && G.sMin >= SHIFT.LEN) { G.closing = true; G.log.push('closing'); setClue(L().closing, 'tip'); return present(t.close, 'close') }
   // 途中で本音が変わる客。持ち物が入れ替わり、しぐさの行で合図
   if (t.switchAt != null && !t.switched && t.ex >= t.switchAt) { t.switched = true; t.want = t.want2; t.items = pickItems(t.want, t.r, t.items, t.g); t.itemsAt = G.t; t.switchNow = true; G.log.push(`${t.g.k}:switch:${t.want}`) }
   const e = t.evQ.find(e => !e.done && t.ex >= e.at)
@@ -224,7 +232,7 @@ function idCheck(t, asReply) {
   t.checked = true; G.log.push(t.g.k + ':id'); G.clock = null
   if (t.minor) {
     G.minors++; t.state = 'react'; const s = tx(t.g.lines.idNG); say(s); t.reactFx = { kind: 'c', at: G.t, hold: true }; setClue(L().minorSent); setCards(t.choices, true); refreshBottle()
-    later(Math.max(2.2, sayMin(s)), () => { if (G.tb !== t) return; t.state = 'gone'; t.leaveAt = G.t; G.ended = 'catch'; later(0.8, () => { if (G.tb === t) goResult() }) })
+    later(Math.max(2.2, sayMin(s)), () => { if (G.tb !== t) return; t.state = 'gone'; t.leaveAt = G.t; if (G.shift && !G.closing) { later(0.8, () => { if (G.tb === t) afterGuest() }); return } G.ended = 'catch'; later(0.8, () => { if (G.tb === t) goResult() }) })
   } else {
     setMood(t, NUM.ID_OK); Sfx('good'); t.state = 'react'; setCards(t.choices, true)
     react(t, t.g.lines.idOK, 'h', () => asReply ? advance() : present(t.node, t.kind, true))
@@ -412,24 +420,43 @@ function leave() {
   // 楽しく帰る客は、次も指名すると言って指名料を払っていく
   if (t.happy) { t.spent += NUM.NOMI_FEE; updateHud(); setClue(`${L().nomiFee} +${yen(NUM.NOMI_FEE)}`); Sfx('coins') }
   t.leaveAt = G.t + sayMin(s) - 0.4
-  later(sayMin(s) + 0.3, () => { if (G.tb === t) goResult() })
+  later(sayMin(s) + 0.3, () => { if (G.tb === t) afterGuest() })
 }
-function goResult() { G.ended = G.ended || 'close'; window.TM && TM.end(G.tb ? G.tb.spent : 0, true); result() }
+// 退勤まで: 姫が帰ったら、閉店まで時間があれば次の姫が座る
+function afterGuest() {
+  if (!G.shift || G.closing || G.ended) return goResult()
+  G.sMin += SHIFT.SEAT
+  if (G.sMin >= SHIFT.LEN) { G.closing = true; G.log.push('closing'); hideBubble(); setClue(L().closing, 'tip'); const t = G.tb; return later(1.6, () => { if (G.tb === t && G.mode !== 'end') goResult() }) }
+  G.done.push(G.tb)
+  let t, i = 0, prev = G.tb.g.k
+  do { t = buildPlay((G.seed + (G.done.length * 7919) + i * 104729) >>> 0) } while (t.g.k === prev && ++i < 8)
+  G.tb = t; G.ev = null; G.evVis = null; G.clock = null; hideAll(); setCards(null)
+  for (const n of faces(t.g)) loadImg(n)
+  G.log.push('next:' + t.g.k); seat(); setClue(L().nextGuest(G.done.length + 1))
+}
+// 「お見送り」: もう絞れないと思ったら、今の姫を帰して次の姫を呼ぶ（帰り方は今の機嫌のまま。楽しければ指名料も払っていく）
+function sendOff() {
+  const t = G.tb; if (!G.shift || G.closing || G.mode !== 'play' || !t || t.state !== 'turn') return false
+  Sfx('card'); closeMenu(); t.sentOff = true; G.log.push(t.g.k + ':sendoff'); leave(); return true
+}
+function goResult() { G.ended = G.ended || 'close'; window.TM && TM.end(G.shift ? shiftTotal() : G.tb ? G.tb.spent : 0, true); result() }
 
 // ---------- 結果
 function rankOf(t) {
   if (G.ended === 'raid') return 'raid'
   if (G.ended === 'catch') return 'catch'
+  if (G.shift) return shiftRank(shiftTotal())
   const A = affordable(t), n = t.tier
   if (!n) return 'zero'
   if (n >= A) return t.happy ? 'legend' : 'top'
   return n >= A - 1 ? 'mid' : 'low'
 }
 function buildSlip() {
-  const u = L(), t = G.tb, raided = G.ended === 'raid', rk = rankOf(t), who = honName(t)
+  const u = L(), t = G.tb, raided = G.ended === 'raid', rk = rankOf(t), nG = G.shift ? (G.done || []).length + (G.done.includes(t) ? 0 : 1) : 1, who = G.shift ? u.guestsN(nG) : honName(t), spent = G.shift ? shiftTotal() : t.spent
   const pay = [], ded = []
-  pay.push({ label: u.payComm, note: u.note(who, t.spent), yen: raided ? 0 : Math.round(t.spent * NUM.COMM) })
-  if (t.happy && !raided) pay.push({ label: u.payNomi, note: `1${u.unitN}`, yen: NUM.NOMI })
+  pay.push({ label: u.payComm, note: u.note(who, spent), yen: raided ? 0 : Math.round(spent * NUM.COMM) })
+  const nomi = G.shift ? [...(G.done || []), t].filter((x, i, a) => a.indexOf(x) === i && x.happy).length : t.happy ? 1 : 0
+  if (nomi && !raided) pay.push({ label: u.payNomi, note: `${nomi}${u.unitN}`, yen: NUM.NOMI * nomi })
   if (G.bottles) pay.push({ label: u.payBottle, note: `${G.bottles}${u.unitN}`, yen: raided ? 0 : G.bottles * NUM.PER_BOTTLE })
   if (G.evAll) pay.push({ label: u.payEv, note: u.evNote(G.evOk, G.evAll), yen: G.evOk * NUM.EV_PAY + (G.tips || 0) })
   if (G.minors) pay.push({ label: u.payMinor, note: `${G.minors}${u.unitP}`, yen: NUM.MINOR * G.minors })
@@ -437,9 +464,9 @@ function buildSlip() {
   if (G.evCost) ded.push({ label: u.dedEv, note: `${G.evFail}${u.unitE}`, yen: G.evCost })
   if (G.warns && !raided) ded.push({ label: u.dedWarn, note: `${G.warns}${u.unitT}`, yen: NUM.WARN * G.warns })
   if (raided) ded.push({ label: u.dedRaid, note: '', yen: NUM.RAID })
-  const hours = Math.max(1, Math.ceil(t.ex / 3))
+  const hours = G.shift ? Math.max(1, Math.ceil(Math.min(G.sMin, SHIFT.LEN) / 60)) : Math.max(1, Math.ceil(t.ex / 3))
   let comment = u.comments[rk]; if (G.mom && !raided) comment = u.comments.mom
-  return { lang, no: 5, job: u.job, date: '2026.11.07', wage: 1200, hours, pay, ded, boss: u.boss, comment: `${u.rankName[rk]}${u.dot}${comment}`, stamp: u.ranks[rk], stampK: 0, photo: G.snap, footer: u.footer, name: u.name, rk, who, spent: t.spent, evOk: G.evOk, evAll: G.evAll, silent: G.silent }
+  return { lang, no: 5, job: u.job, date: '2026.11.07', wage: 1200, hours, pay, ded, boss: u.boss, comment: `${u.rankName[rk]}${u.dot}${comment}`, stamp: u.ranks[rk], stampK: 0, photo: G.snap, footer: u.footer, name: u.name, rk, who, spent, guests: nG, evOk: G.evOk, evAll: G.evAll, silent: G.silent }
 }
 function result() {
   store.set('jh_played', '1')
@@ -480,13 +507,15 @@ function refreshBottle() {
   const t = G.tb, on = !!(t && t.state === 'turn' && G.mode === 'play' && t.tier < D.BOTTLE.length), b = $('#bBottle')
   b.disabled = !on
   b.classList.toggle('ready', !!(on && bottleReady(t)))
+  const o = $('#bOut'); o.hidden = !G.shift; o.disabled = !(G.shift && !G.closing && t && t.state === 'turn' && G.mode === 'play')
 }
 function updateHud() {
   const u = L(), t = G.tb
-  $('#hSales').textContent = yen(t ? t.spent : 0)
-  $('#hTable').textContent = t ? honName(t) : ''
-  const m = 20 * 60 + (t ? t.ex : 0) * 20; $('#hClock').textContent = `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  $('#hSales').textContent = yen(G.shift ? shiftTotal() : t ? t.spent : 0)
+  $('#hTable').textContent = t ? (G.shift ? u.nth((G.done || []).length + 1) + ' ' : '') + honName(t) : ''
+  const m = G.shift ? SHIFT.START + Math.min(G.sMin, SHIFT.LEN) : 20 * 60 + (t ? t.ex : 0) * 20; $('#hClock').textContent = `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
   $('#hNoms').textContent = u.bottlesHud(G.bottles || 0)
+  refreshBottle()
 }
 function openMenu() {
   const t = G.tb; if (G.mode !== 'play' || !t || t.state !== 'turn') return
@@ -513,7 +542,7 @@ function applyLang() {
   if (lang === 'zh' && document.fonts && document.fonts.load) ['900 30px "Noto Sans SC"', '700 16px "Noto Serif SC"'].forEach(f => document.fonts.load(f, '汉').then(() => { if (G.mode === 'end' && G.result) drawSlip(G.result.stampK) }).catch(() => {}))
   if (lang === 'ko' && document.fonts && document.fonts.load) ['900 30px "Gothic A1"', '800 16px "Nanum Myeongjo"'].forEach(f => document.fonts.load(f, '가').then(() => { if (G.mode === 'end' && G.result) drawSlip(G.result.stampK) }).catch(() => {}))
   $('#tSeries').textContent = u.series; $('#tTitle').innerHTML = ({ ja: '一晩だけ<em>ホスト</em>', en: 'HOST<em>FOR A NIGHT</em>', ko: '하룻밤만<em>호스트</em>', zh: '只当一晚<em>牛郎</em>' })[lang]
-  $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').setAttribute('aria-label', u.howto); $('#howBtn').textContent = u.close; $('#loadT').textContent = u.load
+  $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bShift').textContent = u.shift; $('#bOut').textContent = u.sendOff; $('#bHow').setAttribute('aria-label', u.howto); $('#howBtn').textContent = u.close; $('#loadT').textContent = u.load
   $('#bLang').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>' + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang))); $('#tBottle').textContent = u.bottle
   $('#bSayNext').textContent = u.next; $('#bSaySkip').textContent = u.skip; $('#bTitle').setAttribute('aria-label', u.toTitle); $('#bPost').innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/></svg>'; $('#bPost').setAttribute('aria-label', u.post); $('#bAgain').textContent = u.again;
   buildHow(); updateHud()
@@ -699,6 +728,8 @@ function tapTable(X, Y) {
 function bind() {
   const on = (id, fn) => $(id).addEventListener('click', e => { Snd.init(); fn(e) })
   on('#bStart', () => { Sfx('tap'); startNight() })
+  on('#bShift', () => { Sfx('tap'); startNight(undefined, { shift: true }) })
+  on('#bOut', sendOff)
   on('#bHow', () => { $('#how').hidden = false }); on('#howBtn', () => { $('#how').hidden = true })
   // 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じる
   const langMenu = open => { $('#langMenu').hidden = !open; $('#bLang').setAttribute('aria-expanded', String(open)) }
@@ -712,7 +743,7 @@ function bind() {
   on('#mLove', () => ura('love')); on('#mTsuke', () => ura('tsuke'))
   on('#bStopOk', stopOk); on('#bRaid', () => result())
   on('#call', () => { if (G.t - G.callAt > 1.2) callEnd() })
-  on('#bAgain', () => { Sfx('tap'); startNight() })
+  on('#bAgain', () => { Sfx('tap'); startNight(undefined, { shift: G.shift }) })
   on('#bTitle', () => { G.gen++; G.mode = 'title'; G.tb = null; G.result = null; show('vTitle') })
   on('#bPost', () => {
     window.TM && TM.share('x'); const u = L(), r = G.result
@@ -730,7 +761,7 @@ function muteIcon() { $('#icoSnd').style.opacity = Snd.muted ? .35 : 1; $('#bMut
 window.HC = {
   view: () => ({ ...VIEW, SH }),   // 検査用（portal/tools/fit-check.mjs が卓の位置を測る）
   G, D, T, NUM, Snd, buildPlay, choose, offerBottle, ura, openMenu, closeMenu, callEnd, stopOk, result, rankOf, affordable, IMG, drawScene, tapTable, SPOT, evCorrect,
-  start: (seed, o) => startNight(seed, o),
+  start: (seed, o) => startNight(seed, o), sendOff, SHIFT, shiftTotal,
   // 検証用: 今の一歩に事件を割り込ませる
   forceEvent: (k, cueK) => { const t = G.tb; if (G.mode !== 'play' || !t || t.state !== 'turn') return false; const E = D.EVENTS[k]; t.state = 'react'; setCards(t.choices, true); startEvent({ k, at: t.ex, cue: E.cues ? (E.cues.find(c => c.k === cueK) || E.cues[0]) : null, delay: 0.6, done: true }); return true },
   checkId: () => { const t = G.tb; if (G.mode !== 'play' || !t || t.state !== 'turn' || t.gag !== 'young' || t.checked) return false; t.state = 'react'; return idCheck(t, false) },
@@ -742,7 +773,7 @@ window.HC = {
       line: t && t.node ? t.node.s.ja : null, styles: c ? c.map(o => o.st) : [], texts: c ? c.map(o => o.t.ja) : [], cards: [...document.querySelectorAll('#cards .card')].map(b => b.textContent), _want: t ? t.want : null, grades: c && t ? c.map(o => o.st === (t.kind === 'free' || t.kind === 'kanojo' ? 'r' : t.want) ? 'H' : 'M') : [],
       ev: ev ? { k: ev.k, kind: ev.E.kind, state: ev.state, shown: ev.shown, cue: ev.cue ? ev.cue.k : null, opts: ev.order.map(i => ev.E.opts[i].k), taps: ev.taps, need: ev.E.need || 0 } : null,
       left: G.clock ? G.clock.t1 - G.t : null, limit: G.clock ? G.clock.t1 - G.clock.t0 : null, foam: foamLeft(),
-      sales: t ? t.spent : 0, bottles: G.bottles, ended: G.ended, warns: G.warns, minors: G.minors, strikes: t ? t.strikes : 0, happy: !!(t && t.happy), silent: G.silent || 0, evOk: G.evOk || 0, evAll: G.evAll || 0, hits: t ? t.hits : 0, misses: t ? t.misses : 0,
+      sales: G.shift ? shiftTotal() : t ? t.spent : 0, guestSales: t ? t.spent : 0, shift: !!G.shift, guests: (G.done || []).length + (t ? 1 : 0), sMin: G.sMin || 0, closing: !!G.closing, walletYen: t ? t.walletYen : 0, bottles: G.bottles, ended: G.ended, warns: G.warns, minors: G.minors, strikes: t ? t.strikes : 0, happy: !!(t && t.happy), silent: G.silent || 0, evOk: G.evOk || 0, evAll: G.evAll || 0, hits: t ? t.hits : 0, misses: t ? t.misses : 0,
       bubble: $('#bubble').hidden ? null : $('#bubble').textContent, clue: $('#clue').hidden ? null : $('#clue').textContent, rk: G.result ? G.result.rk : null, net: G.total ? G.total.net : null }
   },
   dbg: { pause: p => { paused = p }, step: n => { for (let i = 0; i < n; i++) step(1 / 60); render() }, render },

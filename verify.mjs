@@ -329,6 +329,43 @@ await t('[結果] Xの文に事件と無言の回数が入る', async () => {
   const s = await p.evaluate(() => { const u = HC.D.UI.ja, r = HC.G.result; return u.shareText(r.who, r.spent, HC.G.bottles, u.rankName[r.rk], r.evOk, r.evAll, r.silent) })
   expect(/事件\d\/\d件さばいて無言\d回/.test(s), s); return s
 })
+await t('[退勤まで] タイトルに「退勤まで働く」。1人だけの回はお見送りが出ない', async () => {
+  await p.evaluate(() => { HC.G.gen++; document.querySelector('#bTitle').click() }); await run(p, 10)
+  const a = await p.evaluate(() => { const b = document.querySelector('#bShift').getBoundingClientRect(); return { t: document.querySelector('#bShift').textContent, h: Math.round(b.height), in: b.bottom <= innerHeight } })
+  await fresh(1, 'g1'); await toTurnNoEv(p); const out = await p.evaluate(() => document.querySelector('#bOut').hidden)
+  expect(a.t === '退勤まで働く' && a.h >= 40 && a.in && out, JSON.stringify({ a, out }))
+})
+await t('[退勤まで] お見送りで今の姫が帰り、別の姫が座る。時計は 19:00 から進み、売上は全員の合計', async () => {
+  await fresh(3, 'g2', { shift: true }); let s = await toTurnNoEv(p)
+  const a = await p.evaluate(() => ({ out: !document.querySelector('#bOut').hidden && !document.querySelector('#bOut').disabled, clock: document.querySelector('#hClock').textContent, hud: document.querySelector('#hTable').textContent }))
+  for (let i = 0; i < 2; i++) { await p.evaluate(() => HC.choose(HC.state().grades.indexOf('H'))); s = await toTurnNoEv(p) }
+  const k1 = s.k, ex1 = s.ex
+  await p.evaluate(() => HC.sendOff()); s = await toTurnNoEv(p)
+  const b = await p.evaluate(() => ({ g: HC.state().guests, k: HC.state().k, sMin: HC.G.sMin, clock: document.querySelector('#hClock').textContent, hud: document.querySelector('#hTable').textContent, sales: HC.state().sales, done: HC.G.done.map(t => t.spent) }))
+  expect(a.out && a.clock === '19:00' && a.hud.startsWith('1人目') && b.g === 2 && b.k !== k1 && b.sMin === ex1 * 10 + 10 && b.hud.startsWith('2人目') && b.sales === b.done.reduce((x, y) => x + y, 0), JSON.stringify({ a, b, k1, ex1 }))
+})
+await t('[退勤まで] 押せるのは返事を選ぶ時だけ（姫が話している間・事件の最中は押せない）', async () => {
+  await fresh(4, 'g1', { shift: true }); const a = await p.evaluate(() => ({ d: document.querySelector('#bOut').disabled, r: HC.sendOff() }))
+  expect(a.d && a.r === false, JSON.stringify(a))
+})
+await t('[退勤まで] 01:00 で閉店。今の姫は帰り際の一言で帰り、明細は「姫N人の会計」・6時間・指名は笑って帰った人数', async () => {
+  await fresh(5, 'g2', { shift: true }); let g = 0, sawClose = false
+  for (; g < 20000; g++) {
+    const s = await p.evaluate(() => { HC.dbg.step(30); return HC.state() })
+    if (s.mode === 'end') break
+    if (s.closing && s.clue && /閉店/.test(s.clue)) sawClose = true
+    if (s.mode === 'stop') await p.evaluate(() => HC.stopOk())
+    if (s.mode === 'event' && s.ev.state === 'on') await p.evaluate(() => { const s = HC.state(); if (s.ev.kind === 'two') HC.choose(s.ev.opts.indexOf(HC.evCorrect(HC.G.ev, HC.G.tb))); else if (s.ev.shown) for (let i = 0; i < 9; i++) HC.choose(0) })
+    if (s.mode === 'play' && s.phase === 'turn') await p.evaluate(() => { const s = HC.state(); const nb = HC.D.BOTTLE[s.tier]; if (!s.closing && s.tier > 0 && (!nb || s.guestSales + nb.yen > s.walletYen)) return HC.sendOff(); if (s.ready && nb && s.guestSales + nb.yen <= s.walletYen) return HC.offerBottle(); HC.choose(s.grades.indexOf('H')) })
+  }
+  await run(p, 200); const r = await p.evaluate(() => { const d = HC.G.result; return { mode: HC.state().mode, sales: HC.state().sales, guests: d.guests, who: d.who, hours: d.hours, rk: d.rk, nomi: (d.pay.find(x => x.label === '指名手当') || {}).note, happy: [...HC.G.done, HC.G.tb].filter((x, i, a) => a.indexOf(x) === i && x.happy).length, head: document.querySelector('#endLabel').textContent, share: HC.D.UI.ja.shareText(d.who, d.spent, HC.G.bottles, HC.D.UI.ja.rankName[d.rk], d.evOk, d.evAll, d.silent) } })
+  expect(sawClose && r.mode === 'end' && r.guests >= 3 && r.who === `姫${r.guests}人` && r.head === `姫${r.guests}人の会計` && r.hours === 6 && r.sales >= 1200000 && r.nomi === `${r.happy}本` && /姫\d+人に¥/.test(r.share), JSON.stringify({ r, sawClose })); return r
+})
+await t('[退勤まで] もう一回は同じ退勤までで始まる。タイトルの「入店する」は1人だけ', async () => {
+  await p.evaluate(() => document.querySelector('#bAgain').click()); await run(p, 30); const a = await p.evaluate(() => HC.G.shift)
+  await p.evaluate(() => { HC.G.gen++; document.querySelector('#bTitle') && document.querySelector('#bTitle').click() }); await p.evaluate(() => document.querySelector('#bStart').click()); await run(p, 30); const b = await p.evaluate(() => HC.G.shift)
+  expect(a === true && b === false, JSON.stringify({ a, b }))
+})
 await t('[判定] 発表までハンコを出さない（stampK が 0 から 1 へ）', async () => {
   await fresh(1, 'g1'); await toTurnNoEv(p); await p.evaluate(() => { HC.result() }); const a = await p.evaluate(() => HC.G.result.stampK); await run(p, 200); const b = await p.evaluate(() => HC.G.result.stampK); expect(a === 0 && b === 1, JSON.stringify([a, b]))
 })
