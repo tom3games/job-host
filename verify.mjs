@@ -399,7 +399,7 @@ await t('韓国語の通し: 全部の文字が韓国語に切り替わる（か
 })
 await t('韓国語: ほうさん・Dayun・ツン子の専用の文も韓国語', async () => {
   const JP = /[ぁ-んァ-ヶ一-龠「」]/, out = []
-  for (const g of ['x_oji', 'x_dayun', 'x_tsun', 'x_tax', 'x_oba', 'x_mom', 'x_young']) {
+  for (const g of ['x_oji', 'x_dayun', 'x_tsun', 'x_tax', 'x_oba', 'x_mom', 'x_young', 'x_live', 'x_chuni']) {
     await p.evaluate(g => { HC.setLang('ko'); HC.start(3, { skipIntro: true, guest: g }) }, g); await toTurnNoEv(p)
     const r = await p.evaluate(() => [...document.querySelectorAll('.card,#clue,#bubble,#hTable')].map(e => e.textContent).join(' ')); if (JP.test(r)) out.push(r)
   }
@@ -424,7 +424,7 @@ await t('中国語の通し: 全部の文字が中国語に切り替わる（か
 })
 await t('中国語: 呼び名・コール・専用の文も中国語（ほうさん・Dayun・傲娇子・帳簿・おばちゃん・母・童顔）', async () => {
   const JP = /[ぁ-んァ-ヶ「」]/, out = []
-  for (const g of ['x_oji', 'x_dayun', 'x_tsun', 'x_tax', 'x_oba', 'x_mom', 'x_young']) {
+  for (const g of ['x_oji', 'x_dayun', 'x_tsun', 'x_tax', 'x_oba', 'x_mom', 'x_young', 'x_live', 'x_chuni']) {
     await p.evaluate(g => { HC.setLang('zh'); HC.start(3, { skipIntro: true, guest: g }) }, g); await toTurnNoEv(p)
     const r = await p.evaluate(() => [...document.querySelectorAll('.card,#clue,#bubble,#hTable')].map(e => e.textContent).join(' ')); if (JP.test(r) || !/[一-鿿]/.test(r)) out.push(r)
   }

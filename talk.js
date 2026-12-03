@@ -257,6 +257,24 @@ window.HT = (() => {
         'q 並びました？まずは座って休んでください|Long line? Sit and rest first > ……並んだわよ。30分|...I did. Thirty minutes',
         's （何も言わずにメニューを渡す）|(Hand her the menu, say nothing) > ……分かってるじゃない|...You get it'),
       lines: LN({ buy: ['べ、別にあなたのために開けるんじゃないから|N-not opening this for you'], last: 'きょ、今日はここまで！|Th-that is it for today!', over: '財布の中まで見ないでよ|Stop looking in my purse', early: '出た、例のシャンパン。動画で見た|There it is. Saw it in the video', early2: 'ちょろくないって言ったでしょ|I told you I am not easy', silent: ['ちょっと、なんか言いなさいよ|Hey, say something', '無視？いい度胸じゃない|Ignoring me? Bold', '……で？|...And?'], bored: 'それ、さっきも聞いたんだけど|You said that already', good: 'また来てあげる。君に会いにじゃないから|I will come again. Not for you', ok: 'ま、話のネタにはなったわ|Well, it was something to post', bad: 'バズる理由、分からなかった|Still do not get the hype' }) },
+    // 配信中のリカ（2026-12-04 本人「クセの強いのが二人」）: 卓でもずっと配信している。しぐさの代わりに視聴者のコメントが本音を指す（LIVE.deny）
+    { k: 'x_live', gag: 'live', name: P('配信中のリカ|Rika, Live'), hon: P('姫|'), avoidItems: ['phone', 'readers'], wants: ['l', 'j', 'p', 'q', 's'], wallets: ['mid', 'rich'],
+      hello: S('はーい、今も配信中でーす。みんな、ホストさん来たよ！|Hi, still live! Chat, the host is here!',
+        'l みなさんどうも。リカさん、今日の配信は何の話を？|Hi chat. Rika, what is today\'s stream about? > 聞いて、今日マジで色々あったの|Listen, so much happened today',
+        'j 同接、僕のせいで減ったらすみません|Sorry if viewers drop because of me > あはは、コメ欄「草」で埋まった|Haha, chat is all "lol"',
+        'p 画面越しより実物の方がずっと映えてます|You look way better in person than on screen > え、それ切り抜かれるやつ！|Oh, that is a clip moment!',
+        'q ずっとしゃべりっぱなし？まず水どうぞ|Talking all day? Water first > ……実は喉カラカラだった|...My throat was dying',
+        's （画面に映らないよう、そっと横にずれる）|(Quietly move out of the frame) > ……あ、ありがと。気が利くじゃん|...Oh, thanks. Smart'),
+      lines: LN({ buy: ['投げ銭で開けます！みんなありがと！|Opening it with tips! Thanks, chat!'], last: '今日の投げ銭はここまで|That is all the tips tonight', over: 'それ、配信で言う額じゃない|Not an amount to say on stream', early: 'いきなりボトル？切り抜かれて炎上するよ|A bottle already? That clip will blow up', early2: 'はい、ここで配信切りまーす|Okay, ending the stream here', silent: ['放送事故なんだけど|This is dead air', 'ちょっと、何かしゃべって。コメ止まってる|Say something. Chat froze', '……みんな、ごめんね|...Sorry, chat'], bored: 'それ前回の配信でも聞いた|Heard that on my last stream', good: '次の配信、またここからやるね|Next stream, I am doing it from here', ok: 'おつリカでした〜|Rika out~', bad: '……アーカイブは消しとくね|...I will delete the archive' }) },
+    // 漆黒のルシフェリア（同）: 昼は事務職の中二病。本音を闇の言葉で言う（CHUNI.deny）。外すとすねる
+    { k: 'x_chuni', gag: 'chuni', name: P('漆黒のルシフェリア|Luciferia the Pitch-Black'), hon: P('様|'), avoidItems: ['readers', 'nose'], wants: ['l', 'j', 'p', 'q', 's'], wallets: ['poor', 'mid'],
+      hello: S('フッ……ようやく来たか。我が名は漆黒のルシフェリア。昼は事務をしている|Heh... at last. I am Luciferia the Pitch-Black. By day, I do admin work',
+        'l 昼の世界で、何があったんです？|What happened in the daylight world? > ……聞くか？我が闇の物語を|...Will you hear my tale of darkness?',
+        'j じゃあ僕は、光の勇者ってことで|Then I will be the hero of light > フハハ！面白い、かかってこい|Hahaha! Interesting. Come at me',
+        'p その眼帯、服の色まで合わせてますね|That eyepatch matches your outfit perfectly > ……気づいたか。貴様、只者ではないな|...You noticed. You are no ordinary man',
+        'q その右手の包帯、痛みませんか|Does that bandaged hand hurt? > ……実はキーボードで腱鞘炎なのだ|...Actually it is tendinitis from typing',
+        's （黙って、闇色のおしぼりを差し出す）|(Silently offer a dark towel) > ……分かっているな。静寂こそ我が眷属|...You understand. Silence is my kin'),
+      lines: LN({ buy: ['我が封印されし財布、今宵解き放つ|My sealed wallet, unleashed tonight'], last: '……魔力（予算）が尽きた|...My mana (budget) is spent', over: 'その額は禁呪だ|That sum is forbidden magic', early: '契約を急ぐ者は信用せぬ|I trust none who rush a pact', early2: '闇に還る。さらばだ|I return to the dark. Farewell', silent: ['……我が言葉、届いておるか？|...Do my words reach you?', '沈黙の結界か？|A barrier of silence?', '……え、無視？|...Wait, ignoring me?'], bored: 'その呪文、さっきも聞いた|I heard that spell already', good: '貴様を我が眷属と認めよう。また来る|I name you my kin. I shall return', ok: '……明日も9時出社だ|...Work at 9 tomorrow', bad: '我が右腕が疼く……帰る|My right arm aches... leaving' }) },
     // Dayun（実在のラッパー・本人から出演の申し出と写真の使用許可あり 2026-12-01）: MV撮影・ジャケ写の撮影終わりに一杯だけ飲みに来る（本人「ライブに出ることは少ない。撮影の方がリアル」2026-12-01）。
     // バズ目当て・お金を絞られる姫には描かない。推理の芯: しぐさの代わりに、口ずさむ韻の一行に本音が出る（RAP.deny）
     { k: 'x_dayun', gag: 'rap', name: P('Dayun|Dayun'), hon: P('姫|'), wants: ['l', 'j', 'p', 'q', 's'], wallets: ['mid', 'rich'], itemPool: ['lyrics', 'phone', 'medicine', 'sticker', 'cheki', 'nails', 'nodoame', 'headphones'],  // 卓の物は本人の話につながる物だけ
@@ -432,11 +450,35 @@ window.HT = (() => {
       s: [P('静かにしてとか、言ってないけど？|Did I ask for quiet? I did not'), P('しゃべり続けてもいいのよ。別に|Keep talking if you want. Whatever')],
     },
   }
+  // 配信中のリカ: 視聴者のコメントが本音を指す・当たると同接が増える
+  const LIVE = {
+    hit: [P('コメ欄わいてる！|Chat is going wild!'), P('今の、同接増えた！|Viewers just went up!'), P('スパチャ来た！|Got a super chat!')],
+    miss: [P('……同接減った|...Viewers dropped'), P('コメ「ホスト下手で草」|Chat: "This host is bad lol"'), P('今の切り抜かれたら終わる|If that gets clipped, I am done')],
+    deny: {
+      l: [P('コメ「今日の愚痴配信まだ？」|Chat: "When does the rant start?"'), P('コメ「上司の話の続き聞きたい」|Chat: "Finish the boss story"')],
+      j: [P('コメ「ホストのボケ待ち」|Chat: "Waiting for the host to be funny"'), P('コメ「なんか面白いことやって」|Chat: "Do something funny"')],
+      p: [P('コメ「今日の服かわいい」|Chat: "Cute outfit today"'), P('コメ「新しいネイル誰か気づけ」|Chat: "Someone notice the new nails"')],
+      q: [P('コメ「声ガラガラじゃない？」|Chat: "Your voice sounds rough"'), P('コメ「12時間配信おつ」|Chat: "GG on the 12-hour stream"')],
+      s: [P('コメ「今日は雑談なしでいいよ」|Chat: "No need to talk today"'), P('コメ「静かな枠も好き」|Chat: "I like the quiet streams too"')],
+    },
+  }
+  // 漆黒のルシフェリア: 本音を闇の言葉で言う・外すとすねる
+  const CHUNI = {
+    hit: [P('フッ……貴様、我が眷属の素質あり|Heh... you have the makings of my kin'), P('フハハ！分かっておるではないか|Hahaha! You understand!'), P('……今の、ちょっとうれしい|...That made me a little happy')],
+    miss: [P('愚か者め……|Fool...'), P('……闇が、少し深くなった|...The darkness grew a little deeper'), P('貴様には我が言葉が届かぬか|My words do not reach you')],
+    deny: {
+      l: [P('我が胸に溜まりし闇を、誰かに語りたい夜もある|Some nights the darkness in my heart wants an ear'), P('昼の世界で、上司という名の魔王と戦った|Today I fought a demon lord called my boss')],
+      j: [P('我を笑わせられる者など、この世におらぬ……試してみるか|No one alive can make me laugh... care to try?'), P('今宵の我は、少しばかり退屈しておる|Tonight I am somewhat bored')],
+      p: [P('この漆黒の装い、気づく者はまだおらぬ|None have yet noticed this pitch-black attire'), P('新たな眼帯を手に入れた。誰も触れぬが|I acquired a new eyepatch. No one mentions it')],
+      q: [P('魔力が尽きかけておる……（肩を回した）|My mana runs low... (rolls her shoulder)'), P('封印の右手が、今日は特に疼く|My sealed right hand aches badly today')],
+      s: [P('静寂こそ、我が眷属|Silence is my kin'), P('今宵は闇に身を沈めたい|Tonight I wish to sink into the dark')],
+    },
+  }
   const ID_OPT = O('i 念のため、身分証いいですか|Mind if I check your ID? > え、あ、はい|Oh, um, sure')
   // ほうさんの「ほう」。言い方だけ変わる
   const HOH = { line: [P('ほう。|Hoh.'), P('ほう……|Hoh...'), P('ほう？|Hoh?'), P('ほほう。|Hoh-hoh.')], hit: P('ほう！！|HOH!!'), cold: P('ほう……。|Hoh...'), tr: P('通訳|Staff') }
 
   // 誰が来るかのくじの重み。店長の母はたまに
-  const WEIGHT = { g1: 1, g2: 1, g3: 1, g4: 1, g5: 1, g6: 1, x_tax: 0.55, x_oba: 0.55, x_oji: 0.55, x_young: 0.55, x_mom: 0.3, x_tsun: 0.8, x_dayun: 0.7 }  // Dayun: 2026-12-01 本人の OK が出たので普段のくじに入れた
-  return { WANTS, WANT_NAME, HELLO, TOPICS, CLOSE, COLD, ITEMS, EXTRA, GEST, SWITCH, GUESTS, ID_OPT, HOH, TSUN, RAP, WEIGHT }
+  const WEIGHT = { g1: 1, g2: 1, g3: 1, g4: 1, g5: 1, g6: 1, x_tax: 0.55, x_oba: 0.55, x_oji: 0.55, x_young: 0.55, x_mom: 0.3, x_tsun: 0.8, x_dayun: 0.7, x_live: 0.55, x_chuni: 0.55 }  // Dayun: 2026-12-01 本人の OK が出たので普段のくじに入れた
+  return { WANTS, WANT_NAME, HELLO, TOPICS, CLOSE, COLD, ITEMS, EXTRA, GEST, SWITCH, GUESTS, ID_OPT, HOH, TSUN, RAP, LIVE, CHUNI, WEIGHT }
 })()

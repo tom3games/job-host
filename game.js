@@ -2,7 +2,7 @@
 // v3: 客の本音（聞く・笑い・褒め・気遣い・そっと）は毎回くじ。台詞は客同士で共通なので、当たりは卓の持ち物としぐさを読まないと分からない
 //     返事には制限時間（グラスの泡が消えるまで）。会話の途中にくじで事件が割り込む
 // 描画は Canvas 2D、時間は固定60Hz（performance.now で数える）
-import { drawPayslip, totals } from './payslip.js?v=37'
+import { drawPayslip, totals } from './payslip.js?v=38'
 window.__jsUp = true
 const D = window.HD, T = window.HT
 const $ = s => document.querySelector(s)
@@ -31,7 +31,7 @@ export const NUM = {
 }
 
 // ---------- 画像
-const V = '?v=37'
+const V = '?v=38'
 // 退勤まで（2026-12-04 本人「退勤時間までできるモード」「姫を追い出すボタン」）: 19:00 入店、01:00 閉店。会話1往復10分・次の姫が座るまで10分
 const SHIFT = { START: 19 * 60, LEN: 6 * 60, EX: 10, SEAT: 10 }
 const shiftTotal = () => (G.done || []).reduce((a, t) => a + t.spent, 0) + (G.tb ? G.tb.spent : 0)
@@ -42,11 +42,11 @@ const ITEMS = ['mirror', 'lipstick', 'brooch', 'medicine', 'phone', 'papers', 'f
 const FIRST = ['bg', 's_senpai', 'b1']
 const LATER = ['s_boss', 'crew', 's_naikin', 'b2', 'b3', 'tower', 'e_ex', 'e_pizza', 'x_mom', 'x_oji', 'i_purse', ...ITEMS.map(n => 'i_' + n)]
 const loadImg = n => new Promise(res => { if (IMG[n]) return res(); const im = new Image(); im.onload = () => { IMG[n] = im; res() }; im.onerror = () => { console.error('img ' + n); res() }; im.src = 'img/' + n + '.webp' + V })
-const HAS = new Set(['g1', 'g2', 'g3', 'g4', 'g5', 'g6'].flatMap(k => [k, k + '_h', k + '_c']).concat(['x_tax', 'x_tax_c', 'x_oba', 'x_oba_h', 'x_oba_c', 'x_mom', 'x_mom_h', 'x_oji', 'x_oji_h', 'x_young', 'x_young_h', 'x_tsun', 'x_tsun_h', 'x_tsun_c', 'x_dayun', 'x_dayun_h', 'x_dayun_c', 'x_dayun_k']))
+const HAS = new Set(['g1', 'g2', 'g3', 'g4', 'g5', 'g6'].flatMap(k => [k, k + '_h', k + '_c']).concat(['x_tax', 'x_tax_c', 'x_oba', 'x_oba_h', 'x_oba_c', 'x_mom', 'x_mom_h', 'x_oji', 'x_oji_h', 'x_young', 'x_young_h', 'x_tsun', 'x_tsun_h', 'x_tsun_c', 'x_dayun', 'x_dayun_h', 'x_dayun_c', 'x_dayun_k', 'x_live', 'x_live_h', 'x_live_c', 'x_chuni', 'x_chuni_h', 'x_chuni_c']))
 // ?guest=x_dayun のように客を決めて開ける（出演する本人に確かめてもらう用）
 const URL_GUEST = new URLSearchParams(location.search).get('guest')
 // しぐさの代わりに専用の一言で本音を出す客（ツン子・Dayun）
-const GAGTALK = { tsun: T.TSUN, rap: T.RAP }
+const GAGTALK = { tsun: T.TSUN, rap: T.RAP, live: T.LIVE, chuni: T.CHUNI }
 const faces = g => [g.k, g.k + '_h', g.k + '_c', g.k + '_k'].filter(n => HAS.has(n))
 
 // ---------- 場面の座標（背景 1536x1024、人物は 640x960 に縮めてあるが 896x1344 のつもりで置く）
@@ -185,7 +185,9 @@ function choose(i) {
   const gt = GAGTALK[t.gag], cold = gt ? gt.miss : T.COLD[t.want]
   if (hit && gt && !free && t.kind !== 'hello') t.tsunHit = (t.tsunHit || 0) + 1
   const rapLine = t.gag === 'rap' && !free && t.kind !== 'hello' && 'ljp'.includes(c.st) && t.hits % 2 === 0
-  const good = free ? c.r : rapLine ? gt.hit[(t.hits / 2) % gt.hit.length] : t.gag === 'tsun' && t.kind !== 'hello' ? gt.hit[((t.tsunHit || 1) - 1) % gt.hit.length] : c.r
+  // 配信中のリカ・ルシフェリア: 当たり2回に1回は専用の一言（同接が増えた・眷属の素質あり）
+  const gagLine = (t.gag === 'live' || t.gag === 'chuni') && !free && t.kind !== 'hello' && t.hits % 2 === 0
+  const good = free ? c.r : (rapLine || gagLine) ? gt.hit[(t.hits / 2) % gt.hit.length] : t.gag === 'tsun' && t.kind !== 'hello' ? gt.hit[((t.tsunHit || 1) - 1) % gt.hit.length] : c.r
   react(t, hit ? good : free ? c.r : cold[(t.misses + t.ex) % cold.length], hit ? 'h' : 'c', advance)
   return true
 }
